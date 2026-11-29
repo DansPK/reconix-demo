@@ -171,6 +171,7 @@ def _findings(url: str) -> list:
             category="Web App",
             evidence=[*_PROBE, *_dump_table(True, is_lumina(url))],
             evidence_unmasked=[*_PROBE, *_dump_table(False, is_lumina(url))],
+            scanner_severity="HIGH",    # Nuclei's own rating; the extraction proved CRITICAL
         ),
         Finding(
             "005", "HIGH", "Outdated JavaScript dependency with a known CVE",

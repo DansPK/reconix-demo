@@ -12,6 +12,7 @@ from ..models import EditIntent, ScopeChanges
 from .assessment import shown_line
 from .edit_interpreter import ask_edit_intent
 from .errors import StoreValidationError
+from .excluded_tests import TESTS_ENTRY, is_tests_entry
 from .redact import redact
 from .scope import edit_scope, get_scope, reopen_scope, scope_changeable, scope_edits
 from .transcript import add_chat
@@ -80,15 +81,21 @@ def _fields(scope, changes: ScopeChanges) -> dict:
         fields["allowed_ports"] = ([p for p in scope.allowed_ports if p not in gone]
                                    + list(changes.add_ports))
     if changes.add_excluded or changes.remove_excluded:
-        back = {p.strip().casefold() for p in changes.remove_excluded}
+        back = {_entry_key(p) for p in changes.remove_excluded}
         fields["excluded_paths"] = ([p for p in scope.excluded_paths
-                                     if p.strip().casefold() not in back]
+                                     if _entry_key(p) not in back]
                                     + list(changes.add_excluded))
     if changes.allowed_methods is not None:
         fields["allowed_methods"] = list(changes.allowed_methods)
     if changes.time_limit_minutes is not None:
         fields["time_limit_minutes"] = changes.time_limit_minutes
     return fields
+
+
+def _entry_key(entry: str) -> str:
+    """An excluded entry compared for removal: no case, and every spelling of "tests" as
+    one ("test", "Tests" remove the "tests" row)."""
+    return TESTS_ENTRY if is_tests_entry(entry) else entry.strip().casefold()
 
 
 def _change_lines(scope, edits: dict) -> List[str]:

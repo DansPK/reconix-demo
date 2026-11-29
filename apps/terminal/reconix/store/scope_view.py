@@ -8,6 +8,7 @@ from typing import Dict, List, Sequence, Tuple
 
 from ..models import ScopeManifest, ScopeSummary
 from . import lists
+from .excluded_tests import excluded_label
 from .tools import tools_login
 
 # kind -> (verb, what the target is), for "Reconix will <verb> <target> as <what>."
@@ -81,6 +82,6 @@ def describe_scope(scope: ScopeManifest) -> ScopeSummary:
     return ScopeSummary(
         headline=f"Reconix will {verb} {scope.target_url} as {what}.",
         may_do=[_action(a) for a in scope.allowed_actions] + _limits(scope) + _login(scope),
-        never=list(scope.excluded_paths),
+        never=[excluded_label(scope.kind, entry) for entry in scope.excluded_paths],
         tools=list(scope.tools),
     )

@@ -125,6 +125,9 @@ def report_data() -> Dict[str, Any]:
                 "category": f.category, "cwe": f.cwe, "owasp": f.owasp, "cve": f.cve,
                 "status": f.status, "severity_override": f.severity_override,
                 "effective_severity": f.effective_severity, "triage_note": f.triage_note,
+                # labels only: the severity counts and order above use `severity`
+                "ai_review": f.ai_review, "scanner_severity": f.scanner_severity,
+                "scanner_rating": f.scanner_rating,
             }
             for f in list_findings()
         ],
