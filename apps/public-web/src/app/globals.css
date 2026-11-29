@@ -13,12 +13,12 @@
   --muted: #152032;
   --muted-foreground: #8e9bb0;
   --border: #1e2a3c;
-  --primary: #2dd4bf;
-  --primary-foreground: #042f2a;
+  --primary: #22d3ee;
+  --primary-foreground: #083344;
   --accent: #f2b544;
   --success: #39d353;
   --danger: #f87171;
-  --ring: #2dd4bf;
+  --ring: #22d3ee;
 }
 
 @theme inline {

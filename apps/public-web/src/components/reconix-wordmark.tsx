@@ -47,7 +47,7 @@ export function ReconixWordmark({ label, className }: { label?: string; classNam
           <feComposite in2="hardAlpha" operator="out" />
           <feColorMatrix
             type="matrix"
-            values="0 0 0 0 0.176471 0 0 0 0 0.831373 0 0 0 0 0.74902 0 0 0 0.32 0"
+            values="0 0 0 0 0.133333 0 0 0 0 0.827451 0 0 0 0 0.933333 0 0 0 0.32 0"
           />
           <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2015_20655" />
           <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2015_20655" result="shape" />
@@ -60,9 +60,8 @@ export function ReconixWordmark({ label, className }: { label?: string; classNam
           y2="68.584"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#81DFD7" />
-          <stop offset="0.45" stopColor="#2DD4BF" />
-          <stop offset="1" stopColor="#30CECD" />
+          <stop stopColor="#22D3EE" />
+          <stop offset="1" stopColor="#2DD4BF" />
         </linearGradient>
       </defs>
     </svg>

@@ -11,7 +11,7 @@ const palette = {
   foreground: "#e8edf5",
   muted: "#8e9bb0",
   border: "#1e2a3c",
-  primary: "#2dd4bf",
+  primary: "#22d3ee",
   card: "#0f1622",
 };
 
@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
           justifyContent: "center",
           padding: "72px 88px",
           background: palette.background,
-          backgroundImage: `radial-gradient(circle at 28% 45%, rgba(45, 212, 191, 0.24), transparent 55%)`,
+          backgroundImage: `radial-gradient(circle at 28% 45%, rgba(34, 211, 238, 0.24), transparent 55%)`,
           color: palette.foreground,
           fontFamily: "sans-serif",
         }}
@@ -59,7 +59,10 @@ export default function OpenGraphImage() {
             fontWeight: 700,
             letterSpacing: 10,
             lineHeight: 1,
-            color: palette.primary,
+            // the TUI logo: CYAN -> TEAL, left to right
+            backgroundImage: "linear-gradient(90deg, #22d3ee, #2dd4bf)",
+            backgroundClip: "text",
+            color: "transparent",
           }}
         >
           {SITE_NAME.toUpperCase()}
