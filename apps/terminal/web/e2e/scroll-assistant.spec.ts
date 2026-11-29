@@ -6,7 +6,7 @@ import { type Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 
-import { clickMoving, frames, sideways, sizeLabel as label } from "./support";
+import { clickMoving, frames, pageScroll, sideways, sizeLabel as label } from "./support";
 
 // the "way back down" runs with motion on (the project's default is reduced, for speed)
 test.use({ reducedMotion: "no-preference" });
@@ -58,7 +58,7 @@ for (const size of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) 
         return b.y >= 0 && b.y + b.height <= size.height;
       };
       expect(await inView()).toBe(true);
-      expect(await page.evaluate(() => scrollY)).toBe(0); // the page itself did not have to move
+      expect((await pageScroll(page)).top).toBe(0); // the page itself (its scroller, not the window) did not have to move
 
       await page.mouse.wheel(0, -600);
       await expect.poll(async () => { const s = await logState(page); return s.range - s.top; }).toBeGreaterThan(300);

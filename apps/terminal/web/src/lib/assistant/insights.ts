@@ -4,7 +4,9 @@
 import { hourMinute, shortDay } from "../data/format";
 import { FINDING_SEVERITIES, type FindingSeverity } from "../data/schema";
 import type { AssessmentView, FindingView } from "../data/view-types";
+import { severityBucket } from "../report/counts";
 import type { RunRef, ScopeRef } from "./protocol";
+import { cutText } from "@/lib/text";
 import { redact } from "./redact";
 
 /** Worst first: the schema's whole finding scale, so UNKNOWN and NONE rank after LOW (they are
@@ -31,7 +33,7 @@ export function cut(value: unknown, max: number): string {
     .replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
+  return flat.length > max ? `${cutText(flat, max - 1).trimEnd()}…` : flat;
 }
 
 /** Saved free text shown to the operator: masked again (redact.ts) and made one line. */
@@ -64,7 +66,8 @@ export function rankFindings(views: AssessmentView[]): Located[] {
 
 export function severityCounts(views: AssessmentView[]): Record<FindingSeverity, number> {
   const counts = Object.fromEntries(SEVERITY_ORDER.map((s) => [s, 0])) as Record<FindingSeverity, number>;
-  for (const v of views) for (const f of realFindings(v)) counts[f.severity] += 1;
+  // the report's rule, as the dashboard and GET /assessments/summary count (severityBucket)
+  for (const v of views) for (const f of realFindings(v)) counts[severityBucket(f.findingCategory, f.severity)] += 1;
   return counts;
 }
 

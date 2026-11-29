@@ -98,6 +98,8 @@ export function findingView(f: Finding): FindingView {
     validatedCvssVector: vector,
     sourceClaims: f.source_claims,
     reviewHistory: f.review_history,
+    aiReview: f.ai_review,
+    scannerSeverity: f.scanner_severity,
     evidenceSummary: f.evidence_summary || "",
     triageNote: f.triage_note || "",
     score,
@@ -120,6 +122,8 @@ export function findingView(f: Finding): FindingView {
           proofLines: f.effective_verification.proof_lines ?? [],
           legacy: Boolean(f.effective_verification.legacy),
           reason: f.effective_verification.reason ?? null,
+          coverageStatus: f.effective_verification.coverage_status,
+          attempts: f.effective_verification.attempts,
         }
       : undefined,
     remediation: f.remediation

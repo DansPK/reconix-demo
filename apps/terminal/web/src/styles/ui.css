@@ -7,8 +7,6 @@
 .ui-link { border-radius: 4px; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 .ui-link:hover { color: var(--primary-strong); }
 .ui-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-/* a box that scrolls inside itself (components/ui/scroll-region.tsx): a tab stop while it does */
-.ui-scroll-region:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* ---- An empty list (empty-note.tsx) ---- */
 .ui-empty {
@@ -91,7 +89,7 @@
 /* ---- List / detail split (list-detail.tsx) ----
    ≥1024 wide: two columns, both shown. Below: one pane at a time (data-pane). On the fixed
    desktop frame (frame.css) the split fills the content area and each pane scrolls on its own;
-   elsewhere the window scrolls and the panes grow with their content. */
+   elsewhere the page scrolls and the panes grow with their content. */
 .ui-split { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .ui-split-back {
   display: inline-flex;
@@ -113,7 +111,9 @@
 }
 @media (min-width: 1280px) and (min-height: 760px) {
   .ui-split { height: 100%; min-height: 0; align-items: stretch; }
-  .ui-split-list, .ui-split-detail { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+  /* each pane is a ScrollArea that scrolls here (components/ui/list-detail.tsx) */
+  .ui-split-list, .ui-split-detail { min-height: 0; }
+  .ui-split-list-viewport, .ui-split-detail-viewport { overscroll-behavior-y: contain; }
 }
 
 /* ---- A modal dialog (components/ui/use-modal-dialog.ts): the knowledge upload, the assistant's

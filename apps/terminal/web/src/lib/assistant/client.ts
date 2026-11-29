@@ -32,6 +32,9 @@ export type ChatMessage = {
   state?: "streaming" | "error" | "stopped"; // none: answered
   detail?: string; // what went wrong (state "error")
   question?: string; // the question a failed reply answers (for Retry)
+  /** Presentation only: how much of `content` was on screen when the saved answer replaced the
+      streamed text; the rest appears over a moment (use-tail-reveal.ts). */
+  revealFrom?: number;
 };
 
 /** A saved conversation as the page shows it. */

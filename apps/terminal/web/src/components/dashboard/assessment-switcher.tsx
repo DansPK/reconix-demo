@@ -16,6 +16,7 @@ import { RunRow } from "@/components/dashboard/run-row";
 import { CHIP, ChipTrigger, Row } from "@/components/dashboard/top-bar-chip";
 import { useCurrentView, useRunHref } from "@/components/dashboard/view-url";
 import type { LibraryItem, SkippedFile } from "@/lib/data/view-types";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export { CHIP, ChipTrigger, Row };
 
@@ -56,31 +57,33 @@ export function AssessmentSwitcher({
               <SearchField label="Search saved assessments" placeholder="ID, template, target, status…" value={query} onChange={setQuery} />
             </div>
           )}
-          <ul className="max-h-[260px] overflow-y-auto pt-1">
-            {!q && showAllOption && (
-              <li>
-                <Link href={href(null)} onClick={close} aria-current={current ? undefined : "true"} className={ROW}>
-                  <Layers className="size-3.5 shrink-0 text-primary" aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-foreground">All assessments</span>
-                    <span className="block truncate font-mono text-[10px] text-muted-foreground">The Overview totals every saved run</span>
-                  </span>
-                  {!current && <Check className="size-3.5 shrink-0 text-primary" aria-hidden />}
-                </Link>
-              </li>
-            )}
-            {shown.map((item) => {
-              const on = item.uid === current?.uid;
-              return (
-                <li key={item.uid}>
-                  <Link href={href(item.uid)} onClick={close} aria-current={on ? "true" : undefined} className={ROW}>
-                    <RunRow item={item} current={on} />
+          <ScrollArea className="max-h-[260px] pt-1">
+            <ul>
+              {!q && showAllOption && (
+                <li>
+                  <Link href={href(null)} onClick={close} aria-current={current ? undefined : "true"} className={ROW}>
+                    <Layers className="size-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-foreground">All assessments</span>
+                      <span className="block truncate font-mono text-[10px] text-muted-foreground">The Overview totals every saved run</span>
+                    </span>
+                    {!current && <Check className="size-3.5 shrink-0 text-primary" aria-hidden />}
                   </Link>
                 </li>
-              );
-            })}
-            {shown.length === 0 && <li className="px-1.5 py-2 text-muted-foreground">No saved assessment matches.</li>}
-          </ul>
+              )}
+              {shown.map((item) => {
+                const on = item.uid === current?.uid;
+                return (
+                  <li key={item.uid}>
+                    <Link href={href(item.uid)} onClick={close} aria-current={on ? "true" : undefined} className={ROW}>
+                      <RunRow item={item} current={on} />
+                    </Link>
+                  </li>
+                );
+              })}
+              {shown.length === 0 && <li className="px-1.5 py-2 text-muted-foreground">No saved assessment matches.</li>}
+            </ul>
+          </ScrollArea>
           {skipped.length > 0 && (
             <details className="mx-1.5 mt-2 rounded-md border border-border p-2">
               <summary className="flex cursor-pointer items-center gap-1.5 text-warning">

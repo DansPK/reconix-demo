@@ -26,6 +26,7 @@ import { loadApiLibrary } from "@/lib/api/library";
 import { listReports, readOverview } from "@/lib/api/reports";
 import { assessmentView } from "@/lib/data/adapt";
 import { DOCS } from "@/lib/docs-nav";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const header = (tag: string | undefined, about: string, extra?: React.ReactNode) => (
   <ViewHeader title="Report" tag={tag} about={about}>
@@ -156,7 +157,7 @@ function AssessmentTable({ assessments }: { assessments: ApiAssessment[] }) {
         {assessments.length === 0 ? (
           <EmptyNote>The Core API holds no assessment yet. Start one in the TUI.</EmptyNote>
         ) : (
-          <div className="dash-table-scroll">
+          <ScrollArea axis="x" className="dash-table-scroll" viewportClassName="dash-table-scroll-viewport">
             <table aria-label="Core API assessments" className="dash-table">
               <thead>
                 <tr>
@@ -181,7 +182,7 @@ function AssessmentTable({ assessments }: { assessments: ApiAssessment[] }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
         )}
       </DashCard>
     </div>

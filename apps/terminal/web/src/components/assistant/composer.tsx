@@ -1,7 +1,8 @@
 "use client";
 
 /* The assistant's message box: a rounded box with the shared draft on top (the Overview's Ask
-   bar edits the same one), growing with its text up to 8 lines, and a row under it with the
+   bar edits the same one), growing with its text up to 8 lines and then scrolling with the app's
+   own bar (the text area sits in a ScrollArea and never shows a native bar), and a row under it with the
    model chip on the left (it opens the model picker above the box) and, on the right, the hint
    "Enter to send · Shift+Enter for new line" (Esc to stop while a reply is written; hidden on a
    phone) and the round send button (Stop while a reply is written). Enter sends, Shift+Enter
@@ -10,27 +11,51 @@
    the chip stays usable (choosing a model is how asking becomes possible). The picker's own forms
    sit outside this form: only the text area is in it, the send button joins it by its id. No
    microphone: the app has no voice input. */
-import { forwardRef, useId, useImperativeHandle, useRef } from "react";
+import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
 import { MAX_QUESTION } from "@/lib/assistant/request";
+import { focusIsResting } from "@/lib/scroll";
 import { useAssistant } from "./assistant-provider";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { ModelChip } from "./model-chip";
+import { createStopGuard, type Stamped } from "./stop-guard";
+import { modelWarning } from "./model-picker-rules";
 import { useAutoResize } from "./use-auto-resize";
 
 const COUNT_FROM = MAX_QUESTION - 500;
 
 export const Composer = forwardRef<HTMLTextAreaElement, { label: string; disabledReason: string | null }>(function Composer({ label, disabledReason }, ref) {
-  const { draft, setDraft, ask, busy, stop, opening } = useAssistant();
+  const { info, draft, setDraft, ask, busy, stop, opening } = useAssistant();
   const field = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const formId = useId();
   useImperativeHandle(ref, () => field.current as HTMLTextAreaElement, []);
-  useAutoResize(field, draft);
+  useAutoResize(field, box, draft);
 
   const disabled = disabledReason !== null;
+  // the warning above says why (assistant-view.tsx); while the model is still being checked there
+  // is none yet, so the box says it itself
+  const explainedAbove = disabled && modelWarning(info.model, info.modelPending === true) !== null;
   const empty = !draft.trim();
-  const send = (e?: React.FormEvent) => {
+  // A direct address opens the assistant before the model's part of the page has streamed in
+  // ("Checking the AI model…"): the open lands on a disabled box and can't focus it. Once the box
+  // can be used it takes the focus, if the focus is only resting (lib/scroll.ts) and the
+  // assistant is open (not inert).
+  const wasDisabled = useRef(disabled);
+  useEffect(() => {
+    const box = field.current;
+    if (wasDisabled.current && !disabled && box && !box.closest("[inert]") && focusIsResting()) box.focus({ preventScroll: true });
+    wasDisabled.current = disabled;
+  }, [disabled]);
+  // a double click on Send must not stop the answer it started (stop-guard.ts)
+  const [guard] = useState(createStopGuard);
+  const sendClick = useRef<Stamped | null>(null); // the click on Send that submits the form
+  /** `clicked`: sent by the Send button (the form's submit), not by Enter in the text area. */
+  const send = (e?: React.FormEvent | React.KeyboardEvent, clicked = false) => {
     e?.preventDefault();
-    if (!busy && !disabled && !empty) ask();
+    const click = clicked ? sendClick.current : null;
+    sendClick.current = null;
+    if (!busy && !disabled && !empty && ask()) guard.sent(click);
   };
   const length = draft.length;
   const tone = length >= MAX_QUESTION ? "danger" : length >= MAX_QUESTION - 100 ? "warning" : undefined;
@@ -38,7 +63,8 @@ export const Composer = forwardRef<HTMLTextAreaElement, { label: string; disable
   return (
     <div className="ac-moving-border">
       <div className="ac-moving-border-inner ai-composer border-0" data-disabled={disabled ? "" : undefined}>
-      <form id={formId} onSubmit={send}>
+      <form id={formId} onSubmit={(e) => send(e, true)}>
+        <ScrollArea className="ai-composer-scroll" viewportClassName="ai-composer-scroll-viewport" viewportRef={box}>
         <textarea
           ref={field}
           rows={1}
@@ -54,9 +80,10 @@ export const Composer = forwardRef<HTMLTextAreaElement, { label: string; disable
             }
           }}
           aria-label={label}
-          aria-describedby={disabled ? "ai-composer-reason" : undefined}
-          placeholder={disabled ? "Asking isn't available here (see above)" : "Ask anything about your assessments…"}
+          aria-describedby={explainedAbove ? "ai-composer-reason" : undefined}
+          placeholder={!disabled ? "Ask anything about your assessments…" : explainedAbove ? "Asking isn't available here (see above)" : (disabledReason ?? "")}
         />
+        </ScrollArea>
       </form>
       <div className="ai-composer-bar">
         <ModelChip />
@@ -80,13 +107,17 @@ export const Composer = forwardRef<HTMLTextAreaElement, { label: string; disable
             </span>
           )}
           {busy ? (
-            <button type="button" onClick={stop} aria-label="Stop the answer" title="Stop (Esc)" className="ai-send" data-stop="">
+            // not the second half of a double click on Send (stop-guard.ts)
+            <button type="button" onClick={(e) => guard.mayStop(e) && stop()} aria-label="Stop the answer" title="Stop (Esc)" className="ai-send" data-stop="">
               <Square className="size-3 fill-current" aria-hidden />
             </button>
           ) : (
             <button
               type="submit"
               form={formId}
+              onClick={(e) => {
+                sendClick.current = { timeStamp: e.timeStamp };
+              }}
               aria-label="Send"
               title={disabled ? (disabledReason ?? undefined) : opening ? "Opening the conversation…" : empty ? "Type a question first" : "Send (Enter)"}
               disabled={disabled || empty || opening}

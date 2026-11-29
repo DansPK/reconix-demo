@@ -25,7 +25,7 @@ const FOUR_LEVELS = [/^Critical/, /^High/, /^Medium/, /^Low/];
 const panelExtras = (page: Page) =>
   page.locator('[role="dialog"]').evaluate((el) => {
     const copy = el.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll("ul, a").forEach((n) => n.remove());
+    copy.querySelectorAll("ul, a, style").forEach((n) => n.remove()); // style: a scroll area's own CSS (Radix), no text
     return copy.textContent!.trim();
   });
 
@@ -48,11 +48,11 @@ test("the overview totals every saved file by default", async ({ page }) => {
   await expect(findingRows(page)).toHaveCount(Math.min(PER_PAGE, total)); // ten a page
   await expect(page.getByText(new RegExp(`^${total} findings across ${all.length} assessments`))).toBeVisible();
   await expect(page.getByText(`Showing ${total} of ${total} findings`)).toBeVisible();
-  // switching to Reports stays in place and lists every run (view-url.ts showView)
+  // Reports with nothing picked opens the first assessment's report (the newest run), in place
   await page.click(view("Reports"));
-  await expect(page).toHaveURL(/\/reports$/);
-  await expect(page.getByRole("table", { name: "Core API assessments" }).getByRole("row")).toHaveCount(all.length + 1);
-  // opened directly, it redirects to that report
+  await expect(page).toHaveURL(new RegExp(`/reports/${newest().uid}$`));
+  await expect(page.getByRole("heading", { name: "Report", level: 1 })).toBeVisible();
+  // opened directly, it redirects to that report too
   await page.goto("/reports");
   await expect(page).toHaveURL(new RegExp(`/reports/${newest().uid}$`));
   await expect(page.getByRole("heading", { name: "Report", level: 1 })).toBeVisible();
@@ -355,7 +355,7 @@ test("the overview drills into filtered views", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/findings/${a.uid}\\?sev=MEDIUM$`));
   const ownMedium = counted(a).filter((f) => f.severity === "MEDIUM").length;
   await expect(findingRows(page)).toHaveCount(ownMedium);
-  await expect(page.locator('ul.dash-findings-rows button:not([data-severity="MEDIUM"])')).toHaveCount(0);
+  await expect(page.locator('ul.dash-findings-rows-list button:not([data-severity="MEDIUM"])')).toHaveCount(0);
 
   // the summary strip's Findings card opens every finding of the run
   await page.click(view("Overview"));
@@ -370,7 +370,7 @@ test("the overview drills into filtered views", async ({ page }) => {
   await top.click();
   await expect(page).toHaveURL(new RegExp(`/findings/${a.uid}\\?finding=[^&]*${code}$`)); // the key may carry its run
   await expect(page.locator(".dash-findings-notice")).toHaveCount(0);
-  await expect(page.locator('ul.dash-findings-rows button[aria-current="true"]')).toHaveAttribute("data-finding-id", code);
+  await expect(page.locator('ul.dash-findings-rows-list button[aria-current="true"]')).toHaveAttribute("data-finding-id", code);
 });
 
 test("the sidebar has no Terminal item and no logo, and the top bar no bell", async ({ page }) => {

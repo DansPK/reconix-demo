@@ -92,5 +92,5 @@ test("the assessment of a report is shared with the Findings view", async ({ pag
   await openReport(page, a.uid);
   await page.click('nav[aria-label="Views"] button[aria-label^="Findings"]');
   await expect(page).toHaveURL(new RegExp(`/findings/${a.uid}$`));
-  await expect(page.locator('[data-view-pane="findings"] ul.dash-findings-rows > li')).toHaveCount(shown(a).length);
+  await expect(page.locator('[data-view-pane="findings"] ul.dash-findings-rows-list > li')).toHaveCount(shown(a).length);
 });

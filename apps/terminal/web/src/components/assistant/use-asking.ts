@@ -13,6 +13,8 @@ import { AUTO_TITLE, cleanTitle } from "@/lib/assistant/history-schema";
 import { MAX_CARDS } from "@/lib/assistant/protocol";
 import { redact } from "@/lib/assistant/redact";
 import { MAX_QUESTION } from "@/lib/assistant/request";
+import { revealStart } from "@/lib/assistant/reveal";
+import { cutText } from "@/lib/text";
 import { canRetryLast, canStartAsk, completedStreamOutcome, isStaleStream, resolveAskScope } from "@/lib/assistant/chat-state";
 import type { AssistantInfo, ChatMessage } from "./types";
 import { useLatest } from "./use-latest";
@@ -23,7 +25,7 @@ const MAX_SHOWN = 40_000; // characters of one streamed reply kept on screen
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
 /** A question as it is shown and sent: masked first, then cut, as the server keeps it. */
-export const asQuestion = (text: string) => redact(text.trim()).trim().slice(0, MAX_QUESTION);
+export const asQuestion = (text: string) => cutText(redact(text.trim()).trim(), MAX_QUESTION);
 
 export function useAsking({
   info,
@@ -72,7 +74,11 @@ export function useAsking({
               } else if (frame.t === "card") patch(reply.id, (m) => ({ ...m, cards: [...(m.cards ?? []), frame.card].slice(0, MAX_CARDS) }));
               else if (frame.t === "sources") patch(reply.id, (m) => ({ ...m, sources: frame.items }));
               else if (frame.t === "text") patch(reply.id, (m) => ({ ...m, content: (m.content + frame.delta).slice(0, MAX_SHOWN) }));
-              else if (frame.t === "final") patch(reply.id, (m) => ({ ...m, content: frame.text.slice(0, MAX_SHOWN) }));
+              else if (frame.t === "final") {
+                // the end the API held back while masking: shown over a moment, not all at once
+                const text = frame.text.slice(0, MAX_SHOWN);
+                patch(reply.id, (m) => ({ ...m, content: text, revealFrom: revealStart(m.content, text) }));
+              }
               else if (frame.t === "error") patch(reply.id, (m) => ({ ...m, state: "error", detail: frame.detail }));
             },
             // known before the first frame: a Stop right away still belongs to this conversation

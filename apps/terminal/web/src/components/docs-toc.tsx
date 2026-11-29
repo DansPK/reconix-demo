@@ -1,12 +1,13 @@
 "use client";
 
 import { useDocsHeadings } from "@/components/docs-headings";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 /**
  * "On this page" (xl only): the group page's pages (its parts) and, under the part being read,
  * its sections, with the heading being read marked. Every entry is a same-page hash link: the
- * browser scrolls the content area (or the window) to it, smoothly where motion is allowed
+ * browser scrolls the content area (or the page) to it, smoothly where motion is allowed
  * (dashboard.css), honouring the heading's scroll-mt. The list scrolls inside its sticky column
  * when a group has many pages (Commands).
  */
@@ -17,9 +18,10 @@ export function DocsToc() {
   const parts = headings.filter((h) => h.level === 2);
 
   return (
-    <nav
-      aria-label="On this page"
-      className="docs-toc hidden xl:sticky xl:top-4 xl:block xl:max-h-[calc(100dvh-9rem)] xl:self-start xl:overflow-y-auto"
+    <ScrollArea
+      as="nav"
+      hostProps={{ "aria-label": "On this page" }}
+      className="docs-toc hidden xl:sticky xl:top-4 xl:flex xl:max-h-[calc(100dvh-9rem)] xl:self-start"
     >
       <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">On this page</p>
       <ul className="space-y-1 border-l border-border">
@@ -59,6 +61,6 @@ export function DocsToc() {
           );
         })}
       </ul>
-    </nav>
+    </ScrollArea>
   );
 }

@@ -77,7 +77,7 @@ export function AssistantProvider({ info: page, children }: { info: AssistantInf
   const live = liveSwitch(page.model, switched);
   if (switched && !live) setSwitched(null); // adjusting state to new props, during render
   const model = live ? live.model : page.model;
-  const info = useMemo(() => (model === page.model ? page : { ...page, model }), [page, model]);
+  const info = useMemo(() => (model === page.model ? page : { ...page, model, modelPending: false }), [page, model]);
 
   const [draft, setDraftState] = useState("");
   const setDraft = useCallback((text: string) => setDraftState(text.slice(0, MAX_QUESTION)), []);

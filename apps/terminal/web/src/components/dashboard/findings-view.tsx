@@ -163,7 +163,7 @@ export function FindingsView({
         <div className="dash-findings-filters mb-4 flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="w-full sm:w-[260px]">
-              <SearchField label="Search findings" placeholder="Search title, ID, CWE, target…" value={p.q} onChange={(q) => setFilter({ q })} />
+              <SearchField label="Search findings" placeholder="Search title, ID, CWE, target…" value={filter.q} onChange={(q) => setFilter({ q })} />
             </div>
             <FilterChips label="Severity" multi options={sevChips} selected={filter.sev} onChange={(next) => setFilter({ sev: next.join(",") })} />
             <FilterChips
@@ -243,6 +243,7 @@ export function FindingsView({
           onBack={back}
           backLabel="Back to the findings"
           listLabel="Findings list"
+          hideListScrollbars
           list={<FindingsList rows={page.rows} currentKey={highlight} paging={page.paging} onOpen={open} onPage={(n) => update(pagePatch(sorted, n, p.finding))} />}
           detail={<FindingDetail ref={detail} finding={page.current} position={{ index: page.index, total: sorted.length }} prev={prev} next={next} onSelect={select} />}
         />

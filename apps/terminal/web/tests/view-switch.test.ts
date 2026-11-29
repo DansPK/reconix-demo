@@ -46,10 +46,26 @@ describe("showView", () => {
   it("switches between views of every run in place, with no server navigation", () => {
     setRenderedRun(null);
     showView("findings");
-    showView("reports");
     showView("overview");
     expect(navigated).toEqual([]);
-    expect(pushed).toEqual(["/findings", "/reports", "/"]);
+    expect(pushed).toEqual(["/findings", "/"]);
+  });
+
+  it("asks the server for Reports with no run picked, which opens the first assessment's report", () => {
+    // in place it showed the "pick an assessment" list while a reload of /reports redirected to
+    // the first report (ReportsPart): the same address showed two different pages
+    setRenderedRun(null);
+    showView("reports");
+    expect(navigated).toEqual(["/reports"]);
+    expect(pushed).toEqual([]);
+  });
+
+  it("keeps one run's Reports in place", () => {
+    setRenderedRun(RUN);
+    address = new URL(`http://127.0.0.1:3100/findings/${RUN}`);
+    showView("reports");
+    expect(navigated).toEqual([]);
+    expect(pushed).toEqual([`/reports/${RUN}`]);
   });
 
   it("keeps one run's views in place, through Security knowledge and back", () => {

@@ -5,7 +5,8 @@
    text, so nothing in it can run or link anywhere. */
 import { Fragment } from "react";
 
-import { parseBlocks } from "@/lib/assistant/markdown";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { holdPendingTable, parseBlocks } from "@/lib/assistant/markdown";
 import { CodeBlock } from "./code-block";
 
 const INLINE = /(\*\*[^*\n]+\*\*|`[^`\n]+`|(?<![*\w])\*(?![\s*])[^*\n]+?(?<![\s*])\*(?![*\w]))/g;
@@ -24,16 +25,18 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-export function MessageText({ text }: { text: string }) {
+/** `streaming`: the reply is still arriving, so a table's start waits for its separator line
+    (holdPendingTable) instead of flashing as raw bars. */
+export function MessageText({ text, streaming = false }: { text: string; streaming?: boolean }) {
   return (
     <div className="ai-prose">
-      {parseBlocks(text).map((b, i) => {
+      {parseBlocks(streaming ? holdPendingTable(text) : text).map((b, i) => {
         switch (b.kind) {
           case "code":
             return <CodeBlock key={i} lang={b.lang} code={b.text} />;
           case "table":
             return (
-              <div key={i} className="ai-table-wrap" tabIndex={0} role="region" aria-label="Table">
+              <ScrollArea key={i} axis="x" label="Table" className="ai-table-wrap">
                 <table className="ai-table">
                   <thead>
                     <tr>
@@ -56,7 +59,7 @@ export function MessageText({ text }: { text: string }) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollArea>
             );
           case "ul":
           case "ol": {

@@ -6,6 +6,9 @@
    to review; --danger errors and blocked; --info informational; --sev-* the TUI's severity
    scale. */
 @import "../styles/tokens.css";
+/* Every scroll area and its bars, the page's included (Radix UI Scroll Area,
+   components/ui/scroll-area.tsx). */
+@import "../styles/scrollbars.css";
 /* The app's styles, one file per area: frame (page and scrolling, the docs' too), dashboard,
    motion (sidebar, transition, breathing), assistant, ui (shared controls and the
    shared row), findings, assessments, reports, knowledge and docs. Order matters for the cascade. */
@@ -64,18 +67,12 @@ html {
   color-scheme: dark;
 }
 
-/* Smooth anchors (the docs' "On this page" below the fixed frame); reduced-motion users get none. */
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
-
 body {
   background: var(--page);
   color: var(--foreground);
   font-family: var(--font-sans);
   line-height: 1.6;
-  /* clip, not hidden: hidden would make body a scroll container (breaks sticky) */
-  overflow-x: clip;
+  /* the window never scrolls: the page's scroll area does (styles/scrollbars.css) */
 }
 
 h1, h2, h3, h4 {

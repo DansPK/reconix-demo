@@ -13,6 +13,7 @@ import { cleanSearchQuery, MAX_SEARCH_QUERY } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 import { KindIcon } from "./kind-icon";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface Props {
   items: KnowledgeItem[];
@@ -56,78 +57,80 @@ export function DocList({ items, links, focusId, onPick, onRemove }: Props) {
       {shown.length === 0 ? (
         <p className="kn-docs-empty">{query.trim() ? `No document has “${query.trim()}” in its name.` : "No documents yet."}</p>
       ) : (
-        <ul className="kn-docs-list" aria-label="Ingested documents">
-          {shown.map((item, i) => {
-            const focused = focusId === item.id;
-            if (asking === item.id) {
+        <ScrollArea className="kn-docs-list">
+          <ul className="kn-docs-items" aria-label="Ingested documents">
+            {shown.map((item, i) => {
+              const focused = focusId === item.id;
+              if (asking === item.id) {
+                return (
+                  <li key={item.id} className="kn-doc is-asking" role="group" aria-label={`Remove ${item.name}?`}>
+                    <p>
+                      Remove <span className="font-medium">{item.name}</span>? The AI Assistant stops using it.
+                    </p>
+                    {error && <p className="kn-error">{error}</p>}
+                    <div className="kn-doc-confirm">
+                      <button type="button" onClick={() => void remove(item)} disabled={busy} className="ai-btn ai-btn-small ai-btn-danger-solid">
+                        {busy && <Loader className="size-3.5 animate-spin" aria-hidden />}
+                        Remove
+                      </button>
+                      <button
+                        type="button"
+                        autoFocus
+                        disabled={busy}
+                        onClick={() => {
+                          refocus.current = item.id;
+                          setAsking(null);
+                          setError(null);
+                        }}
+                        className="ai-btn ai-btn-small ai-btn-outline"
+                      >
+                        Keep
+                      </button>
+                    </div>
+                  </li>
+                );
+              }
               return (
-                <li key={item.id} className="kn-doc is-asking" role="group" aria-label={`Remove ${item.name}?`}>
-                  <p>
-                    Remove <span className="font-medium">{item.name}</span>? The AI Assistant stops using it.
-                  </p>
-                  {error && <p className="kn-error">{error}</p>}
-                  <div className="kn-doc-confirm">
-                    <button type="button" onClick={() => void remove(item)} disabled={busy} className="ai-btn ai-btn-small ai-btn-danger-solid">
-                      {busy && <Loader className="size-3.5 animate-spin" aria-hidden />}
-                      Remove
-                    </button>
-                    <button
-                      type="button"
-                      autoFocus
-                      disabled={busy}
-                      onClick={() => {
-                        refocus.current = item.id;
-                        setAsking(null);
-                        setError(null);
-                      }}
-                      className="ai-btn ai-btn-small ai-btn-outline"
-                    >
-                      Keep
-                    </button>
-                  </div>
+                <li key={item.id} className={cn("kn-doc ac-list-item", focused && "is-focused")} style={{ "--i": Math.min(i, 12) } as React.CSSProperties}>
+                  <button type="button" aria-pressed={focused} onClick={() => onPick(item)} className="kn-doc-main" title={focused ? "Show the whole graph" : "Show it in the graph"}>
+                    <KindIcon kind={item.kind} />
+                    <span className="kn-doc-text">
+                      <span className="kn-doc-head">
+                        <span className="kn-doc-name">{item.name}</span>
+                        {!item.ingested && (
+                          <span className="kn-status" title="Uploaded, not ingested yet: the AI Assistant cannot search it until you press Ingest">
+                            Not ingested
+                          </span>
+                        )}
+                      </span>
+                      <span className="kn-doc-meta">
+                        {item.chunks} {item.chunks === 1 ? "passage" : "passages"} · {links[item.id] ?? 0} links · {humanSize(item.bytes)} · {addedAtLabel(item.addedAt)}
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="kn-doc-remove"
+                    ref={(el) => {
+                      if (el && refocus.current === item.id) {
+                        refocus.current = null;
+                        el.focus();
+                      }
+                    }}
+                    aria-label={`Remove ${item.name}`}
+                    title="Remove"
+                    onClick={() => {
+                      setError(null);
+                      setAsking(item.id);
+                    }}
+                  >
+                    <Trash2 aria-hidden />
+                  </button>
                 </li>
               );
-            }
-            return (
-              <li key={item.id} className={cn("kn-doc ac-list-item", focused && "is-focused")} style={{ "--i": Math.min(i, 12) } as React.CSSProperties}>
-                <button type="button" aria-pressed={focused} onClick={() => onPick(item)} className="kn-doc-main" title={focused ? "Show the whole graph" : "Show it in the graph"}>
-                  <KindIcon kind={item.kind} />
-                  <span className="kn-doc-text">
-                    <span className="kn-doc-head">
-                      <span className="kn-doc-name">{item.name}</span>
-                      {!item.ingested && (
-                        <span className="kn-status" title="Uploaded, not ingested yet: the AI Assistant cannot search it until you press Ingest">
-                          Not ingested
-                        </span>
-                      )}
-                    </span>
-                    <span className="kn-doc-meta">
-                      {item.chunks} {item.chunks === 1 ? "passage" : "passages"} · {links[item.id] ?? 0} links · {humanSize(item.bytes)} · {addedAtLabel(item.addedAt)}
-                    </span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="kn-doc-remove"
-                  ref={(el) => {
-                    if (el && refocus.current === item.id) {
-                      refocus.current = null;
-                      el.focus();
-                    }
-                  }}
-                  aria-label={`Remove ${item.name}`}
-                  title="Remove"
-                  onClick={() => {
-                    setError(null);
-                    setAsking(item.id);
-                  }}
-                >
-                  <Trash2 aria-hidden />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+            })}
+          </ul>
+        </ScrollArea>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useDocsHeadings } from "@/components/docs-headings";
 import { DocsSearch } from "@/components/docs-search";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { DOCS_NAV } from "@/lib/docs-nav";
 import type { DocsSearchEntry } from "@/lib/docs-search-index";
 import { cn } from "@/lib/utils";
@@ -43,11 +44,11 @@ export function DocsSidebar({ groupId, index }: { groupId: string; index: DocsSe
         {mobileOpen ? <X className="size-4" aria-hidden /> : <Menu className="size-4" aria-hidden />}
       </button>
 
-      <nav
-        id="docs-sidebar-nav"
-        aria-label="Documentation"
+      <ScrollArea
+        as="nav"
+        hostProps={{ id: "docs-sidebar-nav", "aria-label": "Documentation" }}
         className={cn(
-          "mt-3 rounded-xl border border-border bg-card/70 p-3 lg:mt-4 lg:block lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:p-0",
+          "mt-3 rounded-xl border border-border bg-card/70 p-3 lg:mt-4 lg:flex lg:min-h-0 lg:flex-1 lg:border-0 lg:bg-transparent lg:p-0",
           !mobileOpen && "hidden"
         )}
       >
@@ -100,7 +101,7 @@ export function DocsSidebar({ groupId, index }: { groupId: string; index: DocsSe
             );
           })}
         </ul>
-      </nav>
+      </ScrollArea>
     </aside>
   );
 }

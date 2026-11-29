@@ -8,6 +8,7 @@ import type { Stat } from "@/components/dashboard/stat-types";
 import { redact } from "@/lib/assistant/redact";
 import { evidenceTone } from "@/lib/data/adapt";
 import { duration, hourMinute, shortDay } from "@/lib/data/format";
+import { liveReview, scannerSeverity } from "@/lib/data/triage";
 import { type FindingSeverity, isFindingSeverity, SEVERITIES } from "@/lib/data/schema";
 import { type Meaning, REPORT_REVIEW, REPORT_STATUS, SEVERITY_META } from "@/lib/status";
 
@@ -86,6 +87,9 @@ export function findingFacts(f: FindingClassification) {
     classificationUncertainty: f.classification_uncertainty ?? "",
     validatedCvssVector: classified ? f.validated_cvss_vector ?? "" : "",
     sourceClaims, reviewHistory, cwes, cves, owasp, score, status, falsePositive,
+    // labels only (lib/data/triage.ts): severity, category, counts and order are unchanged
+    aiReview: liveReview(f.ai_notes),
+    scannerSeverity: scannerSeverity(f.source_claims),
     confirmed: findingCategory === "CONFIRMED_VULNERABILITY",
     category: classified ? findingCategory : owasp[0] ?? "",
     references: [...new Set([...cwes, ...owasp, ...cves])],
@@ -101,6 +105,30 @@ export function preferredProofLine(proofLines?: string[] | null): string | undef
   return nonMarker ?? proofLines[0];
 }
 
+/** Plain words for why a finding has no verdict, or null to keep the generic wording.
+ *  Display only: it never says a finding is verified. */
+export function checkNote(ev: {
+  status?: string | null;
+  reason?: string | null;
+  legacy?: boolean;
+  coverageStatus?: string | null;
+  attempts?: number;
+}, validation?: string | null): string | null {
+  if (ev.legacy || ev.status === "VERIFIED" || ev.status === "NOT_REPRODUCED") return null;
+  const reason = ev.reason ?? "";
+  if (/\bNO_VERIFIER\b/.test(reason)) return "No automatic check for this finding";
+  if (/\bUNKNOWN_TOOL_VERSION\b/.test(reason)) return "Check couldn't finish: Kali image or tool version not recognized";
+  if (ev.coverageStatus === "DEFERRED" && /^(BLOCKED|RUN_LIMIT_REACHED)$/.test(reason)) return "Not checked: the safety checks blocked it";
+  if (ev.coverageStatus === "DEFERRED" && reason === "APPROVAL_REFUSED") return "Not checked: approval was refused";
+  if (ev.coverageStatus === "DEFERRED" && reason === "EXPIRED") return "Not checked: the approval expired";
+  // coverageStatus undefined = an older saved snapshot that never recorded it: keep its wording
+  const unconfirmed = (validation || "UNCONFIRMED").toUpperCase() === "UNCONFIRMED";
+  if (!reason && unconfirmed && (!ev.status || ev.status === "UNVERIFIED") && (ev.coverageStatus === null || ev.coverageStatus === "PENDING") && !ev.attempts) {
+    return "Not checked yet";
+  }
+  return null;
+}
+
 export function apiFindingRow(f: ApiFinding, run: ListedFinding["run"] = null): ListedFinding {
   const { cwes, score, status, confirmed, falsePositive, category, ...facts } = findingFacts(f);
   const id = f.code || f.finding_id.slice(0, 8);
@@ -114,6 +142,8 @@ export function apiFindingRow(f: ApiFinding, run: ListedFinding["run"] = null): 
         proofLines: ev.proof_lines ?? [],
         legacy: Boolean(ev.legacy),
         reason: ev.reason ?? null,
+        coverageStatus: ev.coverage_status,
+        attempts: ev.attempts,
       }
     : undefined;
   const notes = f.ai_notes;

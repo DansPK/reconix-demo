@@ -22,6 +22,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { leaveAssistant, type View } from "@/components/dashboard/view-url";
+import { pageScrollTop, scrollPageTo } from "@/lib/scroll";
 import { AssistantView } from "./assistant-view";
 import { startBreath, stopBreath, untilPeak } from "./breath";
 import {
@@ -198,7 +199,7 @@ export function AssistantStage({ view, shown, setShown }: { view: View; shown: V
     if (!roomy()) {
       lockStage(true);
       // the page scrolls here: the stage is laid out to fill the screen from the top
-      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
+      if (pageScrollTop() > 0) scrollPageTo(0);
     }
     const fadeIn = globeIn(s, l, b);
     const reduced = reducedMotion();

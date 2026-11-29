@@ -40,6 +40,14 @@ export function chipState(model: ModelSummary): ChipState {
   return { label: model.name, name: `Model: ${model.name} (${from})`, title, tone: "success" };
 }
 
+/** The warning above the composer when no model can answer (assistant-view.tsx), or null. None
+    while the page's model part is still on its way (`checking`): the placeholder's "Checking the
+    AI model…" would show a warning for a moment and then vanish, moving the welcome and the
+    composer on every load. The disabled composer still says why in its tooltip. */
+export function modelWarning(model: ModelSummary, checking: boolean): string | null {
+  return model.configured || checking ? null : model.reason;
+}
+
 // --- the list: your models -----------------------------------------------------------------------
 
 export interface ModelRow {

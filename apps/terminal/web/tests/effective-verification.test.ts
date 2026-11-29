@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { FindingDetail, preferredProofLine } from "@/components/dashboard/finding-detail";
-import { apiFindingRow } from "@/lib/api/adapt";
+import { apiFindingRow, checkNote } from "@/lib/api/adapt";
 import type { ApiFinding } from "@/lib/api/findings";
 import { type Finding } from "@/lib/data/schema";
 import { evidenceValidation, validationLine } from "@/lib/report/html";
@@ -296,5 +296,136 @@ describe("H2 and M5 in FindingDetail and adapter", () => {
     // Shows backend scoped subject label prominently alongside verified line
     expect(html).toContain(subjectLabel);
     expect(html).toContain("cipher weakness not verified");
+  });
+});
+
+describe("plain reasons for a finding with no verdict", () => {
+  const html = (ev: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      createElement(FindingDetail, {
+        finding: apiFindingRow({
+          ...sampleApiFinding,
+          finding_category: "INSUFFICIENT_EVIDENCE",
+          effective_verification: { proof_lines: [], legacy: false, ...ev } as ApiFinding["effective_verification"],
+        }),
+        position: { index: 0, total: 1 },
+        prev: null,
+        next: null,
+        onSelect: () => {},
+      })
+    );
+
+  it("says there is no automatic check for NO_VERIFIER", () => {
+    const out = html({ status: null, reason: "NO_VERIFIER", coverage_status: "DEFERRED", attempts: 0 });
+    expect(out).toContain("No automatic check for this finding");
+    expect(out).not.toContain("Unconfirmed");
+  });
+
+  it("names the Kali image or tool version not recognized, also inside longer text", () => {
+    const out = html({ status: "INCONCLUSIVE", reason: "Typed verifier: INCONCLUSIVE (UNKNOWN_TOOL_VERSION)" });
+    expect(out).toContain("Check couldn&#x27;t finish: Kali image or tool version not recognized");
+  });
+
+  it("says not checked yet only when coverage is null and nothing was attempted", () => {
+    const out = html({ status: null, coverage_status: null, attempts: 0 });
+    expect(out).toContain("Not checked yet");
+    expect(out).not.toContain("Verified");
+  });
+
+  it("keeps the old wording for unknown reasons and older snapshots", () => {
+    expect(html({ status: "DEFERRED", reason: "RATE_LIMITED" })).toContain("Deferred: RATE_LIMITED");
+    expect(html({ status: null })).toMatch(/(UNCONFIRMED|Unconfirmed) — needs analyst review./i);
+  });
+
+  it("uses the same words in the report", () => {
+    const f = {
+      id: "F-1", title: "t", severity: "LOW", path: "", validation: "UNCONFIRMED", description: "",
+      affected_url: "", impact: "", remediation: "", tool: "x", references: [], evidence: [], evidence_unmasked: [],
+      evidence_summary: "", cvss_score: 0, cvss_vector: "", category: "", cwe: [], owasp: [], cve: [],
+      status: "open", severity_override: "", effective_severity: "", triage_note: "",
+      effective_verification: { status: "DEFERRED", reason: "NO_VERIFIER" },
+    } as Finding;
+    expect(validationLine(f)).toBe("No automatic check for this finding");
+  });
+});
+
+describe("round 2: the note never outranks other states", () => {
+  const base = {
+    id: "F-1", title: "t", severity: "LOW", path: "", validation: "UNCONFIRMED", description: "",
+    affected_url: "", impact: "", remediation: "", tool: "x", references: [], evidence: [],
+    evidence_summary: "", cvss_score: 0, cvss_vector: "", category: "", cwe: [], owasp: [], cve: [],
+    status: "open", severity_override: "", effective_severity: "", triage_note: "",
+  };
+  const noVerifier = { status: null, reason: "NO_VERIFIER", coverage_status: "DEFERRED", attempts: 0 };
+  const fresh = { status: null, reason: null, coverage_status: null, attempts: 0 };
+
+  it("report: legacy confirmed keeps its wording", () => {
+    const f1 = { ...base, finding_category: "CONFIRMED_VULNERABILITY", effective_verification: noVerifier };
+    expect(validationLine(f1 as unknown as Finding)).toBe("legacy, not verified");
+    const f2 = { ...base, validation: "CONFIRMED", effective_verification: noVerifier };
+    expect(validationLine(f2 as unknown as Finding)).toBe("legacy, not verified");
+    expect(validationLine({ ...base, effective_verification: noVerifier } as unknown as Finding)).toBe(
+      "No automatic check for this finding"
+    );
+  });
+
+  it("detail: legacy confirmed keeps its wording", () => {
+    const row = apiFindingRow({
+      ...sampleApiFinding,
+      finding_category: "CONFIRMED_VULNERABILITY",
+      validation_status: "CONFIRMED",
+      effective_verification: { proof_lines: [], legacy: false, ...noVerifier } as ApiFinding["effective_verification"],
+    });
+    const out = renderToStaticMarkup(
+      createElement(FindingDetail, { finding: row, position: { index: 0, total: 1 }, prev: null, next: null, onSelect: () => {} })
+    );
+    expect(out).toContain("legacy, not verified");
+    expect(out).not.toContain("No automatic check");
+  });
+
+  it("not checked yet needs an unconfirmed validation", () => {
+    const f = { ...base, validation: "INCONCLUSIVE", effective_verification: fresh };
+    expect(validationLine(f as unknown as Finding)).toBe("A validation ran but was inconclusive; a person decides.");
+    expect(validationLine({ ...base, effective_verification: fresh } as unknown as Finding)).toBe("Not checked yet");
+  });
+
+  it("matches whole codes only", () => {
+    const f = { ...base, effective_verification: { status: "DEFERRED", reason: "XNO_VERIFIERX" } };
+    expect(validationLine(f as unknown as Finding)).toBe("Deferred: XNO_VERIFIERX");
+  });
+});
+
+describe("final: a false positive keeps its base wording in the detail", () => {
+  it("does not say Not checked yet or No automatic check", () => {
+    for (const ev of [
+      { status: null, reason: null, coverage_status: null, attempts: 0 },
+      { status: null, reason: "NO_VERIFIER", coverage_status: "DEFERRED", attempts: 0 },
+    ]) {
+      const row = apiFindingRow({
+        ...sampleApiFinding,
+        finding_category: "FALSE_POSITIVE",
+        effective_verification: { proof_lines: [], legacy: false, ...ev } as ApiFinding["effective_verification"],
+      });
+      expect(row.falsePositive).toBe(true);
+      const out = renderToStaticMarkup(
+        createElement(FindingDetail, { finding: row, position: { index: 0, total: 1 }, prev: null, next: null, onSelect: () => {} })
+      );
+      expect(out).not.toContain("Not checked yet");
+      expect(out).not.toContain("No automatic check");
+      expect(out).toMatch(/UNCONFIRMED — needs analyst review\./);
+    }
+  });
+});
+
+describe("pending and blocked checks", () => {
+  it.each([
+    ["PENDING", null, "Not checked yet"],
+    ["DEFERRED", "BLOCKED", "Not checked: the safety checks blocked it"],
+    ["DEFERRED", "RUN_LIMIT_REACHED", "Not checked: the safety checks blocked it"],
+    ["DEFERRED", "APPROVAL_REFUSED", "Not checked: approval was refused"],
+    ["DEFERRED", "EXPIRED", "Not checked: the approval expired"],
+    ["INCONCLUSIVE", "BLOCKED", null],
+  ])("%s %s", (coverageStatus, reason, note) => {
+    expect(checkNote({ status: null, reason, coverageStatus, attempts: 0 })).toBe(note);
   });
 });

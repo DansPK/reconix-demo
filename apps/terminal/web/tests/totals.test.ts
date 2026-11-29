@@ -1,9 +1,10 @@
 /* Every page counts the same findings. The review saw 41 on Findings and 40 on the Overview and
    the Reports with the sample data: the Findings list counted (and listed) a finding an analyst
    had marked as a false positive, which every other count leaves out. Now the list leaves false
-   positives out unless they are shown (`?fp=1`), and its headline, chips and summary count what
-   the Overview's strip, Findings by Severity, the Assessments rows and the assistant's findings
-   card count. */
+   positives out unless they are shown (`?fp=1`), and its headline and summary count what the
+   Overview's strip, Findings by Severity, the Assessments rows and the assistant's findings card
+   count. Findings by Severity counts severity as the report does (severityBucket); the chips
+   filter each finding by its own severity. */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { deriveDashboard, findingsSlice } from "@/components/dashboard/derive";
@@ -15,6 +16,7 @@ import { localAssessmentRows, localAssessments, localFindings, localOverview } f
 import { findingsCard } from "@/lib/assistant/cards";
 import { assessmentView } from "@/lib/data/adapt";
 import { overview } from "@/lib/data/stats";
+import { severityBucket } from "@/lib/report/counts";
 
 import { sampleAssessments } from "./fixtures";
 
@@ -57,11 +59,13 @@ describe("the findings total, page by page (sample data)", () => {
     expect(findingsHeadline(fileCount, overall.runs)).toMatch(new RegExp(`^${fileCount} findings across`));
   });
 
-  it("gives each severity chip the Overview's count for that severity", () => {
+  it("counts each Overview severity row as the report does, and each chip by its findings' severity", () => {
     const page = findingsPage(overall.findings);
+    const counted = listable(overall.findings, false);
     for (const { level, count } of overall.cards.findings.severity) {
-      expect(page.chips.find((c) => c.value === level)?.count ?? 0).toBe(count);
-      expect(findingsPage(overall.findings, { sev: level }).listed).toBe(count);
+      expect(count).toBe(counted.filter((f) => severityBucket(f.findingCategory, f.severity) === level).length);
+      const chip = page.chips.find((c) => c.value === level)?.count ?? 0;
+      expect(findingsPage(overall.findings, { sev: level }).listed).toBe(chip);
     }
   });
 

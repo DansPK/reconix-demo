@@ -163,7 +163,8 @@
    content area and the stage takes the height left under the header and any message, so the
    cards end at the frame's bottom whatever shows above them. */
 @media (min-width: 1280px) and (min-height: 760px) {
-  .dash-content > div:has(> .kn-view) { height: 100%; }
+  .dash-content-viewport > .ui-scroll-content:has(> div > .kn-view),
+  .dash-content-viewport > .ui-scroll-content > div:has(> .kn-view) { height: 100%; }
   .kn-view { height: 100%; }
   .kn-stage { flex: 1 1 0; height: auto; min-height: 420px; }
 }
@@ -212,7 +213,9 @@
 .kn-docs-search svg { width: 14px; height: 14px; flex-shrink: 0; }
 .kn-docs-search input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; font-size: 13px; color: var(--foreground); }
 .kn-docs-empty { padding: 12px 16px; font-size: 12.5px; color: var(--muted-foreground); }
-.kn-docs-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0 8px 10px; list-style: none; overflow-y: auto; min-height: 0; }
+/* the list's box is a ScrollArea (doc-list.tsx); the rows are a list inside it */
+.kn-docs-list { padding: 0 8px 10px; min-height: 0; }
+.kn-docs-items { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .kn-doc {
   position: relative; display: flex; align-items: center; gap: 2px; border-radius: 11px;
   border: 1px solid transparent; transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
@@ -310,7 +313,7 @@
 
 /* the focused node's details */
 .kn-details {
-  position: absolute; right: 12px; bottom: 12px; z-index: 3; width: min(320px, calc(100% - 70px)); max-height: calc(100% - 90px); overflow-y: auto;
+  position: absolute; right: 12px; bottom: 12px; z-index: 3; width: min(320px, calc(100% - 70px)); max-height: calc(100% - 90px);
   padding: 14px; border-radius: 14px; border: 1px solid color-mix(in oklab, var(--kn-c, var(--primary)) 35%, var(--border));
   background: color-mix(in oklab, var(--card) 86%, transparent); backdrop-filter: blur(14px);
   box-shadow: 0 18px 50px -20px color-mix(in oklab, var(--kn-c, var(--primary)) 45%, transparent);
@@ -374,7 +377,9 @@
 .kn-tab:hover { color: var(--foreground); }
 .kn-tab[aria-selected="true"] { color: var(--foreground); background: var(--card); box-shadow: 0 1px 0 color-mix(in oklab, var(--kn-c, var(--primary)) 40%, transparent), 0 4px 14px -6px color-mix(in oklab, var(--kn-c, var(--primary)) 50%, transparent); }
 .kn-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
-.kn-details-body { min-height: 0; margin-top: 10px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; animation: kn-fade 0.25s ease both; }
+/* the details' body is a ScrollArea (graph-details.tsx): only it scrolls, under the head and tabs */
+.kn-details-body { min-height: 0; margin-top: 10px; padding-right: 2px; animation: kn-fade 0.25s ease both; }
+.kn-details-body-viewport { overscroll-behavior: contain; }
 .kn-details-empty { font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
 
 /* a marked reference in the text: its colour, tinted, and it moves the focus there */

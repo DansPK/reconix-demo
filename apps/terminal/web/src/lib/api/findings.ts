@@ -57,6 +57,8 @@ const EffectiveVerification = z
     proof_lines: z.array(str).optional().default([]),
     legacy: z.boolean().optional().default(false),
     reason: opt.optional(),
+    coverage_status: opt.optional(),
+    attempts: z.number().optional(),
   })
   .passthrough()
   .optional();
@@ -71,6 +73,7 @@ const AiNotes = z
     uncertainty: str.optional().default(""),
     evidence_summary: str.optional().default(""),
     suggested_category: opt.optional(),
+    reason: z.unknown().optional(), // the AI's triage reason code (lib/data/triage.ts reads it)
     evidence_refs: z.array(str).optional().default([]),
     model: opt.optional(),
     provider_type: opt.optional(),
