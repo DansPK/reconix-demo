@@ -338,3 +338,14 @@ at `8d19319`; the others were three-way merged. Web dashboard only.
 | `4a3a3b82` (`dashboard-data.ts`, `assistant-feed.tsx`) | Streaming placeholder model; the demo reads the model before the first byte |
 | `5ca5f60b` | Sample-data classification; the demo's `sample-data/` is owned by the TUI sync |
 | Docs and e2e-only (`1a87a237`, `7de7acfa`, `aa50c6d1`, `19e4df76`, `6914f431`, `98de34f5`, `assistant-live`, `inputs*`) | No demo surface, or live-refresh/Core API stand-ins |
+
+### Validation
+
+- `npm run typecheck`, `npm run lint` (0 errors, the same 3 warnings), `npm run build`: pass.
+- Portable vitest suite: 68 files, **1195 passed**, 9 skipped, 0 failed; before: 57 files, 987
+  passed, 9 skipped.
+- Playwright with system Chrome, `parallel` project, `scroll`, `findings`, `pages`,
+  `dashboard-fit` (+ the new `scroll-history`, `reports`): the same 5 failures as before the
+  change (dashboard-fit 1280x760, the masked-login Word export, and three `pages` checks);
+  `scroll` 390x844 failed once before and passed after. `pages.spec.ts` now expects Reports to
+  open the newest report in place (`ad357393`); row selectors read `ul.dash-findings-rows-list`.
