@@ -274,7 +274,9 @@
       "validation_proof": [],
       "source_claims": [
         "schemathesis: Order search accepts an unlimited page size"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "001",
@@ -336,7 +338,9 @@
       ],
       "source_claims": [
         "Nuclei: Broken object-level authorization"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "002",
@@ -388,7 +392,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Missing authorization on export endpoint"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -440,7 +446,9 @@
       "validation_proof": [],
       "source_claims": [
         "schemathesis: Order update accepts read-only fields"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -492,7 +500,9 @@
       "validation_proof": [],
       "source_claims": [
         "httpx: No rate limiting on login"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     },
     {
       "id": "006",
@@ -544,7 +554,9 @@
       "validation_proof": [],
       "source_claims": [
         "httpx: Detailed validation errors name internal fields"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

@@ -226,7 +226,9 @@
       "validation_proof": [],
       "source_claims": [
         "dalfox: Article search repeats the search term in script"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "002",
@@ -278,7 +280,9 @@
       "validation_proof": [],
       "source_claims": [
         "Katana: Attachment links never expire"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -330,7 +334,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Chat widget loaded without an integrity check"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

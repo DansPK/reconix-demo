@@ -147,6 +147,7 @@ def _findings(assessment: Assessment) -> List[Dict[str, Any]]:
         "classification_uncertainty": f.classification_uncertainty,
         "validation_method": f.validation_method, "validation_reason": f.validation_reason,
         "validation_proof": list(f.validation_proof), "source_claims": list(f.source_claims),
+        "ai_review": f.ai_review, "scanner_severity": f.scanner_severity,
     } for f in rows]
 
 

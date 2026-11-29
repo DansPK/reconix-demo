@@ -16,6 +16,7 @@ from .errors import StoreValidationError
 from .policy import (
     network_entry, request_reason,
 )
+from .excluded_tests import TESTS_ENTRY, is_tests_entry
 from .tools import known_tool
 from .transcript import add_activity, add_chat
 
@@ -197,6 +198,8 @@ def scope_edits(scope: ScopeManifest, *, allowed_methods=None, excluded_paths=No
             if bad:
                 raise StoreValidationError(
                     f"Exclude a host, range or host:port (e.g. 10.0.0.5:22): {_shown(bad)}.")
+        if scope.kind == "source":
+            paths = _clean_list(TESTS_ENTRY if is_tests_entry(p) else p for p in paths)
         changes["excluded_paths"] = paths
 
     if allowed_ports is not None:

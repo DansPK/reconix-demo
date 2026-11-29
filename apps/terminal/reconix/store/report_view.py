@@ -8,6 +8,8 @@ looks (HTML escapes it, python-docx writes it), so the two documents never disag
 
 from typing import Any, Dict, List, Tuple
 
+from .excluded_tests import excluded_label
+
 # Severity ranked high-to-low; used for ordering and the counts.
 SEV_ORDER = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 STATUS_LABEL = {"open": "Open", "fixed": "Fixed", "accepted": "Accepted",
@@ -166,9 +168,20 @@ def finding_meta(finding: Dict[str, Any]) -> List[Tuple[str, str]]:
         ("Detected by", finding.get("tool") or "—"),
         ("Mapping", ", ".join(maps) or "—"),
     ]
+    # Labels only: the finding's category, severity and the report's totals are unchanged.
+    if finding.get("scanner_rating"):
+        rows.append(("Scanner rating", finding["scanner_rating"]))
+    if finding.get("ai_review"):
+        rows.append(("AI review (label only)", finding["ai_review"]))
     if finding.get("cvss_vector"):
         rows.append(("CVSS vector", finding["cvss_vector"]))
     return rows
+
+
+def excluded_labels(scope: Dict[str, Any]) -> List[str]:
+    """The report scope's excluded entries as a person reads them ("tests" -> one row)."""
+    kind = str(scope.get("kind", ""))
+    return [excluded_label(kind, entry) for entry in scope.get("excluded_paths", [])]
 
 
 def scope_rows(data: Dict[str, Any]) -> List[Tuple[str, str]]:
@@ -179,7 +192,7 @@ def scope_rows(data: Dict[str, Any]) -> List[Tuple[str, str]]:
         ("Standards", " · ".join(data.get("methodology", [])) or "—"),
         ("Allowed actions", ", ".join(scope.get("allowed_actions", [])) or "—"),
         ("Allowed methods", ", ".join(scope.get("allowed_methods", [])) or "—"),
-        ("Excluded paths", ", ".join(scope.get("excluded_paths", [])) or "none"),
+        ("Excluded paths", ", ".join(excluded_labels(scope)) or "none"),
     ]
     if scope.get("allowed_ports"):
         rows.append(("Allowed ports", ", ".join(str(p) for p in scope["allowed_ports"])))

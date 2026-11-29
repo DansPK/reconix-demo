@@ -295,7 +295,9 @@
       ],
       "source_claims": [
         "nmap: Database reachable from the office network"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -348,7 +350,9 @@
       "validation_proof": [],
       "source_claims": [
         "enum4linux: File share lists folders without a login"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -400,7 +404,9 @@
       "validation_proof": [],
       "source_claims": [
         "onesixtyone: Printer management uses a public community string"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "004",
@@ -452,7 +458,9 @@
       "validation_proof": [],
       "source_claims": [
         "nmap: Web server version shown on the intranet"
-      ]
+      ],
+      "ai_review": "AI: unsure — matched on a version only",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

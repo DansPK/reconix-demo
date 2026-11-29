@@ -7,6 +7,7 @@ from textual.widgets import Static
 
 from .. import store, theme
 from ..models import ScopeManifest
+from ..store.excluded_tests import TESTS_NOTE, is_tests_entry
 
 
 def manifest_text(scope: ScopeManifest) -> Text:
@@ -22,6 +23,8 @@ def manifest_text(scope: ScopeManifest) -> Text:
         for item in summary.never:
             text.append("\n  ✗ ", style=theme.CRITICAL)
             text.append(item, style=theme.MUTED)
+        if scope.kind == "source" and any(map(is_tests_entry, scope.excluded_paths)):
+            text.append(f"\n  {TESTS_NOTE}", style=theme.DIM)
     if summary.tools:
         text.append("\n\nTools it will use: ", style=f"bold {theme.TEXT}")
         text.append(", ".join(summary.tools), style=theme.MUTED)

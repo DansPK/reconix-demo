@@ -111,7 +111,8 @@
       ".git",
       "node_modules",
       "vendor",
-      "secrets"
+      "secrets",
+      "tests"
     ],
     "allowed_ports": [],
     "time_limit_minutes": 0,
@@ -256,7 +257,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: TLS certificate check disabled in release build"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "003",
@@ -308,7 +311,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Login session kept in plain device storage"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "004",
@@ -360,7 +365,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Deep link opens any address in the app"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -412,7 +419,9 @@
       "validation_proof": [],
       "source_claims": [
         "trivy: Backup of app data allowed"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "002",
@@ -464,7 +473,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Verbose request logging left enabled"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

@@ -236,7 +236,9 @@
       ],
       "source_claims": [
         "Nuclei: Points transfer trusts the sender account"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -298,7 +300,9 @@
       ],
       "source_claims": [
         "httpx: Member statement opens with a guessed number"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -350,7 +354,9 @@
       "validation_proof": [],
       "source_claims": [
         "nikto: Newsletter sign-up has no request token"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "004",
@@ -402,7 +408,9 @@
       "validation_proof": [],
       "source_claims": [
         "testssl.sh: Older TLS cipher suites accepted"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -454,7 +462,9 @@
       "validation_proof": [],
       "source_claims": [
         "whatweb: Server clock and build shown in page source"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [
