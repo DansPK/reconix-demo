@@ -267,7 +267,7 @@
       "title": "Registry password committed in pipeline file",
       "path": "ci/release.yml",
       "validation": "CONFIRMED",
-      "description": "The image registry password is written in the pipeline file.",
+      "description": "The pipeline file holds the image registry password in plain text.",
       "affected_url": "git@git.lumina.com:platform/deploy.git · ci/release.yml:22",
       "impact": "Anyone with repository access could push images.",
       "remediation": "Move it to the pipeline's secret store and rotate it.",
