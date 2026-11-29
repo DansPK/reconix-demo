@@ -22,7 +22,8 @@ const UNITS = ["B", "KB", "MB", "GB"];
 export function humanSize(bytes: number): string {
   let value = Math.max(0, bytes);
   let unit = 0;
-  while (value >= 1024 && unit < UNITS.length - 1) {
+  // rounded first: 1,048,575 bytes is "1 MB", not "1024 KB"
+  while (Math.round(value) >= 1024 && unit < UNITS.length - 1) {
     value /= 1024;
     unit += 1;
   }

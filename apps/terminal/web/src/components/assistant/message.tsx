@@ -4,19 +4,21 @@
    beside the Reconix mark (the terminal's ◆; it glows on the shared breathing cycle while the
    reply is being written), full width, the verified cards first (built by the server from the
    saved data), then the model's text as Markdown, "Knowledge used: …" when /add-on files were
-   given to the model, then Copy; "Stopped" after Stop, an error card with
-   Retry when it failed, and a friendlier card (with Retry too) when the model returned nothing. */
+   given to the model; "Stopped" after Stop, an error card with
+   Retry when it failed, and a friendlier card (with Retry too) when the model returned nothing.
+   Under both kinds, once complete: the Copy row (message-copy.tsx), shown on hover or focus. */
 import { useEffect, useState } from "react";
 import { CircleStop } from "lucide-react";
 import type { CardOf } from "@/lib/assistant/protocol";
 import { ReconixMark } from "@/components/ui/reconix-mark";
 import { useBreathPhase } from "./breath";
 import { CardView, NoticeCard } from "./cards";
-import { CopyButton } from "@/components/ui/copy-button";
 import { EMPTY_REPLY, isEmptyReply, NO_EXPLANATION } from "./empty-reply";
 import { KnowledgeUsed } from "./knowledge-used";
+import { MessageCopy } from "./message-copy";
 import { MessageText } from "./message-text";
 import { SourcesUsed } from "./sources-used";
+import { useTailReveal } from "./use-tail-reveal";
 import type { ChatMessage } from "./types";
 
 const failed = (detail: string | undefined): CardOf<"notice"> => ({
@@ -78,11 +80,27 @@ function ReplyMark({ live }: { live: boolean }) {
   return <ReconixMark size={26} variant="bot" className="ai-avatar" data-live={live ? "" : undefined} style={phase} />;
 }
 
+/** The reply's text, then the knowledge it used and cites. The end the API held back arrives
+    with the saved answer and grows in over a moment (use-tail-reveal.ts); what follows the text
+    waits for it. */
+function ReplyBody({ m, streaming }: { m: ChatMessage; streaming: boolean }) {
+  const shown = useTailReveal(m.content, m.revealFrom);
+  const revealing = shown.length < m.content.length;
+  return (
+    <>
+      {shown ? <MessageText text={shown} streaming={streaming || revealing} /> : null}
+      {m.content.trim() && !revealing ? <KnowledgeUsed names={m.knowledge} /> : null}
+      {m.content.trim() && !revealing ? <SourcesUsed sources={m.sources} answer={m.content} /> : null}
+    </>
+  );
+}
+
 export function Message({ m, onRetry }: { m: ChatMessage; onRetry?: () => void }) {
   if (m.role === "user") {
     return (
       <div className="ai-row-user">
         <p className="ai-bubble">{m.content}</p>
+        <MessageCopy m={m} />
       </div>
     );
   }
@@ -97,9 +115,7 @@ export function Message({ m, onRetry }: { m: ChatMessage; onRetry?: () => void }
           Reconix AI
         </span>
         {m.cards?.map((card, i) => <CardView key={i} card={card} />)}
-        {m.content ? <MessageText text={m.content} /> : null}
-        {m.content.trim() ? <KnowledgeUsed names={m.knowledge} /> : null}
-        {m.content.trim() ? <SourcesUsed sources={m.sources} answer={m.content} /> : null}
+        {m.content ? <ReplyBody m={m} streaming={streaming} /> : null}
         {waiting && <WaitingStatus />}
         {m.state === "error" && <NoticeCard card={isEmptyReply(m) ? empty((m.cards?.length ?? 0) > 0) : failed(m.detail)} onRetry={onRetry} />}
         {m.state === "stopped" && (
@@ -107,11 +123,7 @@ export function Message({ m, onRetry }: { m: ChatMessage; onRetry?: () => void }
             <CircleStop className="size-3.5" aria-hidden /> Stopped
           </span>
         )}
-        {!streaming && m.content.trim() && (
-          <div className="ai-actions">
-            <CopyButton text={m.content} label="Copy this answer" />
-          </div>
-        )}
+        <MessageCopy m={m} />
       </div>
     </div>
   );

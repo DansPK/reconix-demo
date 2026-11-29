@@ -12,7 +12,8 @@ import {
   FINDING_SEVERITIES as ALL_SEV_ORDER,
   SEVERITIES as SEV_ORDER,
 } from "@/lib/data/schema";
-import { preferredProofLine } from "@/lib/api/adapt";
+import { checkNote, preferredProofLine } from "@/lib/api/adapt";
+import { impactView } from "@/lib/impact";
 
 import {
   categoryLabel,
@@ -25,6 +26,7 @@ import {
   reportCounts,
   scoreForReport,
   severityForReport,
+  triageLabelRows,
   vectorForReport,
 } from "./counts";
 
@@ -93,6 +95,12 @@ export const validation = (state: string) =>
 
 export function validationLine(f: Finding): string {
   const ev = f.effective_verification;
+  const note = ev
+    ? checkNote(
+        { status: ev.status, reason: ev.reason || "", coverageStatus: ev.coverage_status, attempts: ev.attempts },
+        f.validation
+      )
+    : null;
   if (ev) {
     if (ev.legacy) return "legacy, not verified";
     const status = ev.status;
@@ -115,9 +123,9 @@ export function validationLine(f: Finding): string {
       const line = `Not reproduced by ${tool}`;
       return subjectLabel ? `${line} — ${subjectLabel}` : line;
     }
-    if (status === "INCONCLUSIVE") return reason ? `Inconclusive: ${reason}` : "Inconclusive";
-    if (status === "DEFERRED") return reason ? `Deferred: ${reason}` : "Deferred";
-    if (status === "UNVERIFIED") return "Not yet validated — a reviewer confirms it.";
+    if (status === "INCONCLUSIVE") return note ?? (reason ? `Inconclusive: ${reason}` : "Inconclusive");
+    if (status === "DEFERRED") return note ?? (reason ? `Deferred: ${reason}` : "Deferred");
+    if (status === "UNVERIFIED") return note ?? "Not yet validated — a reviewer confirms it.";
   }
   const state = (f.validation || "UNCONFIRMED").toUpperCase();
   const classified = isClassifiedFinding(f);
@@ -129,7 +137,7 @@ export function validationLine(f: Finding): string {
     return "legacy, not verified";
   }
   if (state === "INCONCLUSIVE") return "A validation ran but was inconclusive; a person decides.";
-  return "Not yet validated — a reviewer confirms it.";
+  return note ?? "Not yet validated — a reviewer confirms it."; // legacy wording above wins
 }
 
 export const evidenceValidation = (f: Finding) => {
@@ -425,14 +433,18 @@ function findingCard(f: Finding): string {
   const originalRating = !classified
     ? `<div class="fb"><span class="eyebrow">Original rating (scanner/legacy claim; unvalidated)</span><p>${esc(originalRatingClaim(f))}</p></div>`
     : "";
+  const triageRows = triageLabelRows(f)
+    .map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`)
+    .join("");
   const valLine = validationLine(f);
   const valHtml = valLine ? `<p class="validation-line">${esc(valLine)}</p>` : "";
   const aiNotes = f.ai_notes;
+  const impact = impactView(f.impact, aiNotes);
   const aiNotesHtml =
-    aiNotes && (aiNotes.explanation || aiNotes.impact || aiNotes.remediation || aiNotes.uncertainty)
+    aiNotes && (aiNotes.explanation || (aiNotes.impact && !impact.fromAi) || aiNotes.remediation || aiNotes.uncertainty)
       ? `<div class="fb"><span class="eyebrow">AI assessment (not verified)</span>` +
         (aiNotes.explanation ? `<p>${esc(aiNotes.explanation)}</p>` : "") +
-        (aiNotes.impact ? `<p><strong>Impact:</strong> ${esc(aiNotes.impact)}</p>` : "") +
+        (aiNotes.impact && !impact.fromAi ? `<p><strong>Impact:</strong> ${esc(aiNotes.impact)}</p>` : "") +
         (aiNotes.remediation ? `<p><strong>Remediation:</strong> ${esc(aiNotes.remediation)}</p>` : "") +
         (aiNotes.uncertainty ? `<p><strong>Uncertainty:</strong> ${esc(aiNotes.uncertainty)}</p>` : "") +
         `</div>`
@@ -449,11 +461,11 @@ function findingCard(f: Finding): string {
     `<div><dt>Exploitability</dt><dd>${esc(f.exploitability || "UNKNOWN")}</dd></div>` +
     `<div><dt>Detected by</dt><dd>${esc(f.tool || "—")}</dd></div>` +
     `<div><dt>${classified ? "Validated identifiers" : "Scanner identifier claims (unvalidated)"}</dt><dd>${mapping}</dd></div>` +
-    `${uncertainty}${vector}</dl>` +
+    `${uncertainty}${vector}${triageRows}</dl>` +
     section("Description", f.description) +
     aiNotesHtml +
     `<div class="fb"><span class="eyebrow">Evidence &amp; validation (masked)</span>${evidenceSummary}${valHtml}<pre class="evidence">${evidence}</pre></div>` +
-    section("Impact", f.impact) +
+    section(impact.fromAi ? "Impact (AI, not verified)" : "Impact", impact.text) +
     section("Remediation", f.remediation, "remediate") +
     `${originalRating}${sourceClaims}${reviewHistory}${note}` +
     `</div></div>`

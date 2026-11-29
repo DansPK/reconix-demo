@@ -23,13 +23,37 @@ export const hydrated = (page: Page) => page.locator("html[data-hydrated]").wait
 /** A viewport's name in a test title. */
 export const sizeLabel = (s: { width: number; height: number }) => `${s.width}×${s.height}`;
 
+/* The scrollers (lib/scroll.ts). The window never scrolls: the page's scroller is the viewport of
+   its scroll area (components/ui/page-scroll.tsx), and the content area's is the viewport of its
+   own (components/dashboard/content-area.tsx), which scrolls on the fixed desktop frame only. */
+/** The page's scroller. */
+export const PAGE_SCROLLER = "[data-page-viewport]";
+/** The content area's scroller (a plain box below the fixed frame). */
+export const CONTENT_SCROLLER = ".dash-content-viewport";
+/** The open view: the content area's child that is not hidden (the others are kept, hidden). */
+export const OPEN_VIEW = ".dash-content-viewport > .ui-scroll-content > :not([hidden])";
+
+/** The open view, as a locator. */
+export const openView = (page: Page) => page.locator(OPEN_VIEW);
+
+/** How far the page's scroller is scrolled down, and how far it can be. */
+export const pageScroll = (page: Page) =>
+  page.locator(PAGE_SCROLLER).evaluate((el) => ({ top: el.scrollTop, range: el.scrollHeight - el.clientHeight }));
+
+/** Scroll the page's scroller to `top` at once (past the end: to the end). */
+export const scrollPageTo = (page: Page, top: number) =>
+  page.locator(PAGE_SCROLLER).evaluate((el, y) => el.scrollTo({ top: y, behavior: "instant" }), top);
+
 /** How far the page and the content area overflow sideways (0: nothing does). */
 export function sideways(page: Page) {
-  return page.evaluate(() => {
-    const root = document.scrollingElement!;
-    const main = document.querySelector("main")!;
-    return { page: root.scrollWidth - root.clientWidth, content: main.scrollWidth - main.clientWidth };
-  });
+  return page.evaluate(
+    ([pageSel, contentSel]) => {
+      const root = document.querySelector(pageSel)!;
+      const main = document.querySelector(contentSel)!;
+      return { page: root.scrollWidth - root.clientWidth, content: main.scrollWidth - main.clientWidth };
+    },
+    [PAGE_SCROLLER, CONTENT_SCROLLER] as const,
+  );
 }
 
 /** Wait for `n` painted frames (layout, observers and effects triggered by a change have run). */

@@ -10,6 +10,7 @@ import { ChartTooltip, useTip } from "@/components/dashboard/chart-tooltip";
 import type { ExecutionCard } from "@/components/dashboard/overview-types";
 import { useMarkNav } from "@/components/dashboard/use-mark-nav";
 import { toneColor } from "@/lib/status";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type Phases = Extract<ExecutionCard, { mode: "phases" }>;
 
@@ -24,7 +25,7 @@ export function PhaseTrack({ data }: { data: Phases }) {
 
   return (
     <>
-      <div className="dash-chart-scroll">
+      <ScrollArea axis="x" className="dash-chart-scroll" viewportClassName="dash-chart-scroll-viewport">
         <div ref={group} role="group" aria-label={data.summary} aria-describedby={hint} className="dash-track" onKeyDown={nav.onKeyDown}>
           <span className="dash-lane-label" style={{ "--c": toneColor("primary") } as React.CSSProperties}>
             <Wrench className="size-3 shrink-0" aria-hidden /> Tools
@@ -80,7 +81,7 @@ export function PhaseTrack({ data }: { data: Phases }) {
         <p id={hint} className="sr-only">
           Arrow keys move between tool steps.
         </p>
-      </div>
+      </ScrollArea>
       <ChartTooltip tip={tip} />
     </>
   );

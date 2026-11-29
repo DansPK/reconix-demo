@@ -25,7 +25,7 @@ const FOUR_LEVELS = [/^Critical/, /^High/, /^Medium/, /^Low/];
 const panelExtras = (page: Page) =>
   page.locator('[role="dialog"]').evaluate((el) => {
     const copy = el.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll("ul, a").forEach((n) => n.remove());
+    copy.querySelectorAll("ul, a, style").forEach((n) => n.remove()); // style: a scroll area's own CSS (Radix), no text
     return copy.textContent!.trim();
   });
 

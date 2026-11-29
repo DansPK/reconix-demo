@@ -155,6 +155,8 @@ function findingOf(f: CoreFinding) {
     classification_uncertainty: facts.classificationUncertainty,
     source_claims: facts.sourceClaims,
     review_history: facts.reviewHistory,
+    ai_review: facts.aiReview,
+    scanner_severity: facts.scannerSeverity,
   };
 }
 

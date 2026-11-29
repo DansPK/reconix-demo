@@ -4,11 +4,12 @@
    Two modes, one breakpoint (keep it in step with `roomy()` in components/assistant/motion-env.ts):
    - Fixed frame (≥1280×760): the frame is exactly the viewport minus the gutters, so the page
      never scrolls; `.dash-content` is the one vertical scroller.
-   - Everywhere else the frame grows with its content and the WINDOW scrolls. `.dash-content`
-     is then not a scroller at all (a nested one would swallow the first wheel gesture).
-   The dashboard scrolls natively in both (no Lenis: that one only moves the window, and lives
-   in the docs layout). Nothing here hides overflow on the page itself: the frame clips with
-   `overflow: clip`, which is not a scroll container, so sticky children still follow the window.
+   - Everywhere else the frame grows with its content and the PAGE scrolls (the page's scroll
+     area, components/ui/page-scroll.tsx: the window itself never scrolls). `.dash-content` is
+     then not a scroller at all (a nested one would swallow the first wheel gesture).
+   The dashboard scrolls natively in both. Nothing here hides overflow on the page itself: the
+   frame clips with `overflow: clip`, which is not a scroll container, so sticky children still
+   follow the page.
 
    The frame's measurements are set once, on the page, so they stay in step (media queries
    can't read custom properties, so the breakpoints are written out). */
@@ -50,11 +51,16 @@
 
 /* Children placement (≥768): sidebar rail left, top bar + content on the right. */
 .dash-sidebar { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; border-right: var(--dash-line) solid var(--border); }
+/* the rail's inside (it is a ScrollArea that scrolls only as a phone's strip, components/dashboard/sidebar.tsx) */
+.dash-sidebar-viewport > .ui-scroll-content { display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; }
 .dash-topbar { grid-column: 2; grid-row: 1; }
 /* A view without the run filters (Security knowledge): the content takes the bar's row too. */
 .dash-frame[data-no-bar] { grid-template-rows: 0 minmax(0, 1fr); }
 /* The content area holds whichever view is open. It never scrolls sideways: wide things
-   (tables, code) scroll inside themselves. */
+   (tables, code) scroll inside themselves.
+   The box is a ScrollArea (components/dashboard/content-area.tsx): `.dash-content` is the box,
+   `.dash-content-viewport` inside it the element that scrolls. The scroll padding is on both:
+   the viewport's when it scrolls, the box's when the page does (lib/scroll.ts). */
 .dash-content {
   grid-column: 2;
   grid-row: 2;
@@ -63,22 +69,21 @@
   overflow-x: clip;
   scroll-padding-block: 12px; /* a focused element is never flush with the edge */
 }
+.dash-content-viewport { scroll-padding-block: 12px; }
 
-/* Fixed frame: the content area is the scroller. `contain` keeps the end of a scroll from
-   bouncing the page (vertical only, so a sideways swipe still reaches the browser). */
+/* Fixed frame: the content area is the scroller (its ScrollArea scrolls under this query,
+   styles/scrollbars.css). `contain` keeps the end of a scroll from bouncing the page (vertical
+   only, so a sideways swipe still reaches the browser). */
 @media (min-width: 1280px) and (min-height: 760px) {
   .dash-frame {
     height: var(--dash-screen-vh);
     height: var(--dash-screen);
   }
-  .dash-content {
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-  }
+  .dash-content-viewport { overscroll-behavior-y: contain; }
 }
 
-/* Window-scrolling frame (≥768, but narrower than 1280 or shorter than 760), at least 500px tall
-   (the rail's ~470px of links must fit a screen): the sidebar rides along with the window, so its
+/* Page-scrolling frame (≥768, but narrower than 1280 or shorter than 760), at least 500px tall
+   (the rail's ~470px of links must fit a screen): the sidebar rides along with the page, so its
    views stay in reach on a long page. Shorter windows (a phone held sideways) keep the rail
    static and the page scrolls to its last links; never `overflow-y: auto` on the rail, which
    would clip its tooltips. The rail's divider moves to the frame, so it still runs the frame's
@@ -120,15 +125,12 @@
     height: auto;
     border-right: 0;
     border-bottom: var(--dash-line) solid var(--border);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    gap: 2px;
     padding-inline: 8px;
   }
-  .dash-sidebar::-webkit-scrollbar { display: none; }
+  .dash-sidebar-viewport { overscroll-behavior-x: contain; }
+  .dash-sidebar-viewport > .ui-scroll-content { flex-direction: row; gap: 2px; }
   .dash-sidebar nav { flex: 1; flex-direction: row; padding: 6px 0; }
-  .dash-sidebar > div { flex-direction: row; padding: 0; }
+  .dash-sidebar-viewport > .ui-scroll-content > div { flex-direction: row; padding: 0; }
   .dash-content { grid-column: 1; grid-row: 3; }
 }
 

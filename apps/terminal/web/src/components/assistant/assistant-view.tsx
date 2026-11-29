@@ -9,12 +9,14 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Info, Loader, ShieldAlert } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { contentMark } from "@/lib/scroll/stick-rules";
 import { scrollTriggerKey, viewSessionKey } from "@/lib/assistant/chat-state";
 import { useAssistant } from "./assistant-provider";
 import { AssistantHeader } from "./assistant-header";
 import { Composer } from "./composer";
 import { Message } from "./message";
+import { modelWarning } from "./model-picker-rules";
 import { ScrollToBottom } from "./scroll-to-bottom";
 import { SwitchDialog } from "./switch-dialog";
 import { covers } from "./switch-rules";
@@ -62,7 +64,7 @@ export const AssistantView = forwardRef<HTMLTextAreaElement, { onMinimize: () =>
     if (welcome) scrollToTop();
   }, [welcome, scrollToTop]);
 
-  const reason = model.configured ? null : model.reason;
+  const reason = modelWarning(model, info.modelPending === true);
   const elsewhere = conversation.id !== null && !covers(conversation.scope, info.scope);
   const last = messages[messages.length - 1];
 
@@ -71,7 +73,7 @@ export const AssistantView = forwardRef<HTMLTextAreaElement, { onMinimize: () =>
       <AssistantHeader onMinimize={onMinimize} />
 
       <div data-assistant-piece className="ai-conversation">
-        <div ref={scroller} role="log" aria-label="Conversation" aria-busy={busy || opening} tabIndex={0} className="ai-scroll">
+        <ScrollArea viewportRef={scroller} role="log" aria-label="Conversation" aria-busy={busy || opening} tabIndex={0} className="ai-scroll" viewportClassName="ai-scroll-viewport">
           <div className={welcome ? "ai-column is-fill" : "ai-column"}>
             {opening ? (
               <p className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground" role="status">
@@ -96,7 +98,7 @@ export const AssistantView = forwardRef<HTMLTextAreaElement, { onMinimize: () =>
               </ol>
             )}
           </div>
-        </div>
+        </ScrollArea>
         {/* over the log, not inside the scrolling element */}
         <ScrollToBottom show={!atBottom && messages.length > 0} fresh={fresh} onClick={toLatest} className="ai-scroll-down" />
       </div>
@@ -118,7 +120,7 @@ export const AssistantView = forwardRef<HTMLTextAreaElement, { onMinimize: () =>
               </button>
             </Reason>
           ) : null}
-          <Composer ref={composerRef} label={`Ask about ${conversation.scope.label}`} disabledReason={canAsk ? null : (reason ?? "Asking isn't available.")} />
+          <Composer ref={composerRef} label={`Ask about ${conversation.scope.label}`} disabledReason={canAsk ? null : model.reason || "Asking isn't available."} />
           <p className="ai-footnote">Answers use your saved assessment data. Scans and approvals stay in the terminal.</p>
         </div>
       </div>

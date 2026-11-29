@@ -9,7 +9,7 @@
    column. Phones: everything stacked. Rows never shrink below their content.
    The fixed-height frame (frame.css: ≥1280 wide and ≥760 tall) fills the content area and the
    hero takes what is left (the content area scrolls when even that doesn't fit). A wide but
-   short window has no fixed frame (the window scrolls), so the hero keeps a roomy height. */
+   short window has no fixed frame (the page scrolls), so the hero keeps a roomy height. */
 .dash-overview {
   padding: 0 16px 16px 4px;
   display: grid;
@@ -128,7 +128,10 @@
 /* ---- Charts: shared ---- */
 /* Below its minimum width a chart scrolls sideways inside its card (marks stay ≥ 18 px apart).
    It grows with its card but never shrinks below its content (the card grows instead). */
-.dash-chart-scroll { display: flex; flex-direction: column; min-width: 0; flex: 1 0 auto; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
+/* A ScrollArea (axis x): the box grows in the card, its content is the chart's column. */
+.dash-chart-scroll { min-width: 0; flex: 1 0 auto; }
+.dash-chart-scroll-viewport { overscroll-behavior-x: contain; }
+.dash-chart-scroll-viewport > .ui-scroll-content { display: flex; flex-direction: column; }
 
 .dash-axis { position: relative; height: 15px; font-family: var(--font-mono); font-size: 10px; color: var(--muted-foreground); }
 .dash-axis > span { position: absolute; top: 1px; white-space: nowrap; transform: translateX(-50%); }
@@ -188,7 +191,8 @@
   background: var(--card);
   animation: dash-pop-in 0.18s var(--ease-out-expo);
 }
-.dash-details-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.dash-details-body { flex: 1; min-height: 0; } /* a ScrollArea's box (mark-details.tsx) */
+.dash-details-body-viewport { overscroll-behavior: contain; }
 
 /* ---- Activity Timeline: labelled lanes on a time axis ----
    --plot-min, --dot, --pill and --lanes come from axis.ts / the data (event-lanes.tsx), so the
@@ -422,9 +426,10 @@
    but have no intro: nothing waits for GSAP to reveal them. */
 .dash-page[data-docs] :is(.dash-navbtn, .dash-reveal),
 .dash-page[data-skeleton] :is(.dash-overview .dash-card, .dash-navbtn, .dash-reveal) { visibility: inherit; }
-/* Their "On this page" links glide in whichever box scrolls (the content area or the window). */
+/* Their "On this page" links glide in whichever box scrolls (the content area here, the page in
+   styles/scrollbars.css). */
 @media (prefers-reduced-motion: no-preference) {
-  .dash-page[data-docs] .dash-content { scroll-behavior: smooth; }
+  .dash-page[data-docs] .dash-content-viewport { scroll-behavior: smooth; }
 }
 
 /* ---- Ambient loops ---- */
@@ -521,7 +526,8 @@
 }
 
 /* Tables in a panel (findings, runs): they scroll sideways inside the card when narrow. */
-.dash-table-scroll { position: relative; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.dash-table-scroll { min-width: 0; } /* a ScrollArea's box (axis x) */
+.dash-table-scroll-viewport { overscroll-behavior-x: contain; }
 .dash-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
 .dash-table thead th {
   padding: 0 14px 7px 0;

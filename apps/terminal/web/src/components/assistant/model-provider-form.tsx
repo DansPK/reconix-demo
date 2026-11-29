@@ -12,6 +12,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleCheck, Loader, PlugZap, Plus, RefreshCw } from "lucide-react";
 
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/components/ui/toast";
 import * as api from "@/lib/assistant/client";
 import { type PresetId, presetOf } from "@/lib/assistant/models/presets";
@@ -247,7 +248,7 @@ export function ModelProviderForm({ view, models, onCancel, onDone, start, start
 
   return (
     <div className="ai-picker-form">
-      <div className="ai-picker-body ai-picker-fields">
+      <ScrollArea className="ai-picker-body ai-picker-fields" viewportClassName="ai-picker-body-viewport ai-picker-fields-viewport">
         <div className="ai-field">
           <span id={ids.provider} className="ai-label">
             Provider
@@ -360,7 +361,7 @@ export function ModelProviderForm({ view, models, onCancel, onDone, start, start
             <p>{error}</p>
           </div>
         )}
-      </div>
+      </ScrollArea>
       <div className="ai-picker-foot">
         <button type="button" onClick={cancel} className="ai-btn ai-btn-small ai-btn-outline mr-auto">
           Cancel

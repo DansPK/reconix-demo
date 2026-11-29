@@ -1,14 +1,14 @@
 /* The Overview fits the fixed desktop frame (docs/WEB_REDESIGN_V3_PLAN.md, workstream E1): at the
    standard desktop sizes from the smallest fixed frame (1280×760) up, the content area has nothing
    to scroll and every card sits whole inside the viewport, for every run and for one run. Sizes
-   below 1280×760 are not the fixed frame (the window scrolls by design: scroll.spec.ts).
+   below 1280×760 are not the fixed frame (the page scrolls there by design: scroll.spec.ts).
    Motion is reduced so the intro's enter transforms (cards slide up 24 px) don't count as
    overflow while they play; the layout they land on is what is measured. */
 import { type Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 
-import { newest, sample } from "./support";
+import { CONTENT_SCROLLER, newest, sample } from "./support";
 
 const SIZES = [
   { width: 1280, height: 760 }, // the smallest fixed frame
@@ -28,16 +28,17 @@ const MODES = [
   { name: "a run stopped before its scope", path: "/assessments/20261001-083000-2265_RCX-003" },
 ];
 
-/** The content area's hidden height (0 when nothing scrolls) and the cards outside the viewport. */
+/** The content area's hidden height (0 when nothing scrolls) and the cards outside the viewport.
+    The content area's scroller is its scroll area's viewport (support.ts CONTENT_SCROLLER). */
 function fit(page: Page) {
-  return page.evaluate(() => {
-    const main = document.querySelector("main")!;
+  return page.evaluate((scroller) => {
+    const main = document.querySelector(scroller)!;
     const outside = Array.from(document.querySelectorAll<HTMLElement>(".dash-overview .dash-card"))
       .map((card) => ({ card, box: card.getBoundingClientRect() }))
       .filter(({ box }) => box.top < -0.5 || box.bottom > innerHeight + 0.5 || box.left < -0.5 || box.right > innerWidth + 0.5)
       .map(({ card, box }) => `${card.getAttribute("aria-label") ?? card.querySelector("h2")?.textContent} (${Math.round(box.top)}–${Math.round(box.bottom)})`);
     return { scroller: getComputedStyle(main).overflowY, overflow: main.scrollHeight - main.clientHeight, outside };
-  });
+  }, CONTENT_SCROLLER);
 }
 
 /** Wait until the open view stops changing (the intro, fonts and the globe settle). */
@@ -66,7 +67,7 @@ for (const size of SIZES) {
         await expect(page.locator(".dash-overview")).toBeVisible();
         await settled(page);
         const state = await fit(page);
-        expect(state.scroller, "the fixed frame: the content area is the scroller").toBe("auto");
+        expect(state.scroller, "the fixed frame: the content area is the scroller").toBe("scroll");
         expect(state.overflow, `${mode.name} at ${label(size)}: the content area scrolls`).toBe(0);
         expect(state.outside, `${mode.name} at ${label(size)}: cards outside the viewport`).toEqual([]);
       });

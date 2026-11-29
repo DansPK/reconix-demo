@@ -336,18 +336,24 @@ test.describe("on a phone", () => {
   test("a code block that scrolls sideways is a tab stop named Code, and one that fits is not", async ({ page }) => {
     // /provider's syntax line is the longest of the commands: wider than a phone
     await page.goto("/docs/commands#provider");
-    await expect(page.locator('.docs-code pre[tabindex="0"]').first()).toBeAttached(); // hydrated and measured
-    const blocks = await page.locator(".docs-code pre").evaluateAll((els) =>
+    // the block's scroller is its scroll area's viewport (components/ui/scroll-area.tsx), which is
+    // the tab stop while the block overflows
+    const viewports = page.locator(".docs-code .ui-scroll-viewport");
+    await expect(page.locator('.docs-code .ui-scroll-viewport[tabindex="0"]').first()).toBeAttached(); // hydrated and measured
+    const blocks = await viewports.evaluateAll((els) =>
       els.map((el) => ({
-        scrolls: el.scrollWidth > el.clientWidth + 1, // ScrollRegion's own tolerance
+        scrolls: el.scrollWidth > el.clientWidth + 1, // ScrollArea's own tolerance (overflows)
         stop: el.getAttribute("tabindex") === "0" && el.getAttribute("role") === "region" && el.getAttribute("aria-label") === "Code",
       })),
     );
     expect(blocks.some((b) => b.scrolls), "a block that scrolls at phone width").toBe(true);
     for (const b of blocks) expect(b.stop, "a tab stop exactly when it scrolls").toBe(b.scrolls);
-    const stop = part(page, "provider").locator('.docs-code pre[tabindex="0"]').first();
+    const stop = part(page, "provider").locator('.docs-code .ui-scroll-viewport[tabindex="0"]').first();
     await stop.focus();
     await expect(stop).toBeFocused();
-    await expect(stop).toHaveCSS("outline-style", "solid"); // the focus mark (.ui-scroll-region)
+    await expect(stop).toHaveCSS("outline-style", "solid"); // the focus mark (styles/scrollbars.css)
+    // and the keys really scroll it sideways
+    await stop.press("ArrowRight");
+    await expect.poll(() => stop.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   });
 });

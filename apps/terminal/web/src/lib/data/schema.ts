@@ -56,6 +56,9 @@ export const FindingSchema = z.object({
   classification_uncertainty: text.optional(),
   source_claims: z.array(text).optional(),
   review_history: z.array(text).optional(),
+  // labels only (lib/data/triage.ts): the AI's triage opinion and the scanner's own rating
+  ai_review: text.optional(),
+  scanner_severity: text.optional(),
   category: text.default(""),
   cwe: z.array(text).default([]),
   owasp: z.array(text).default([]),
@@ -73,6 +76,8 @@ export const FindingSchema = z.object({
       proof_lines: z.array(text).optional(),
       legacy: z.boolean().optional(),
       reason: text.nullable().optional(),
+      coverage_status: text.nullable().optional(),
+      attempts: z.number().optional(),
     })
     .nullable().transform((value) => value ?? undefined).optional(),
   ai_notes: z

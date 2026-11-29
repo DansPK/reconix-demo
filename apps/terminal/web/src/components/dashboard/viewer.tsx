@@ -7,6 +7,7 @@ import { AssistantStage } from "@/components/assistant/assistant-stage";
 import type { AssistantInfo } from "@/components/assistant/types";
 import { holdGlobe } from "@/components/assistant/use-globe";
 import { CardCursorLight } from "@/components/dashboard/card-cursor-light";
+import { ContentArea } from "@/components/dashboard/content-area";
 import { HydratedMark } from "@/components/dashboard/hydrated-mark";
 import { Intro } from "@/components/dashboard/intro";
 import { Sidebar } from "@/components/dashboard/sidebar";
@@ -127,10 +128,7 @@ export function Viewer({
         <div ref={frameRef} className="dash-frame" data-assistant-open={shown === "assistant" ? "" : undefined} data-no-bar={shown === "knowledge" ? "" : undefined}>
           <Sidebar active={view} onSelect={select} />
           {shown !== "knowledge" && topBar /* the filters choose runs; Security knowledge has none */}
-          {/* tabIndex -1: focusable by script and click, so the keys scroll it (no tab stop) */}
-          {/* under the open assistant it holds only the inert backdrop, so it stops scrolling:
-              a scroller nothing inside can be focused is a WCAG 2.2 failure (QAL-002) */}
-          <main className="dash-content" tabIndex={-1} data-under-assistant={backdrop ? "" : undefined}>
+          <ContentArea focusable underAssistant={backdrop}>
             {notice}
             <div
               ref={overviewRef}
@@ -146,7 +144,7 @@ export function Viewer({
             <div data-view-pane="findings" hidden={shown !== "findings"}>{findings}</div>
             <div data-view-pane="reports" hidden={shown !== "reports"}>{reports}</div>
             <div data-view-pane="knowledge" hidden={shown !== "knowledge"}>{knowledgeOpened && knowledge}</div>
-          </main>
+          </ContentArea>
           <AssistantStage view={view} shown={shown} setShown={setShown} />
         </div>
       </div>

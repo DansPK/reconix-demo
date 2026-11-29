@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink, ScrollText } from "lucide-react";
 
 import { leaveAssistant } from "@/components/dashboard/view-url";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { rememberCitedAnswer } from "@/lib/assistant/cited-answer";
 import type { SourceRef } from "@/lib/assistant/protocol";
 import * as knowledgeApi from "@/lib/knowledge/client";
@@ -126,13 +127,13 @@ export function SourcePreviewCard({ source, preview, answer = "" }: { source: So
           <span />
         </div>
       ) : preview.kind === "passage" ? (
-        <div className="ai-source-card-passage" data-type="DOC">
+        <ScrollArea className="ai-source-card-passage" hostProps={{ "data-type": "DOC" }}>
           <p className="ai-source-card-text">{renderHighlighted(preview.passage.text, preview.passage.spans)}</p>
-        </div>
+        </ScrollArea>
       ) : preview.kind === "about" ? (
-        <div className="ai-source-card-passage" data-type={preview.refType}>
+        <ScrollArea className="ai-source-card-passage" hostProps={{ "data-type": preview.refType }}>
           <p className="ai-source-card-text">{renderHighlighted(preview.text, [])}</p>
-        </div>
+        </ScrollArea>
       ) : (
         <p className="ai-source-card-empty">{preview.detail}</p>
       )}

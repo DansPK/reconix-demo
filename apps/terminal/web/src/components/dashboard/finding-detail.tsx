@@ -13,9 +13,12 @@ import { forwardRef, useState } from "react";
 import type { ListedFinding } from "@/components/dashboard/derive";
 import { reviewLabel, validationOf } from "@/components/dashboard/filters";
 import { IconButton } from "@/components/ui/icon-button";
-import { ScrollRegion } from "@/components/ui/scroll-region";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { FIXED_FRAME } from "@/components/ui/scroll-options";
 import { SeverityBadge, StatusBadge } from "@/components/ui/status-badge";
-import { preferredProofLine } from "@/lib/api/adapt";
+import { AiReview, ScannerRating } from "@/components/dashboard/triage-labels";
+import { checkNote, preferredProofLine } from "@/lib/api/adapt";
+import { impactView } from "@/lib/impact";
 import { FINDING_REVIEW } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { runFindingHref } from "@/components/dashboard/view-url";
@@ -48,6 +51,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
   const [unmasked, setUnmasked] = useState(false);
   const revealable = (f.evidenceUnmasked?.length ?? 0) > 0;
   const shown = unmasked && revealable ? (f.evidenceUnmasked ?? []) : f.evidence;
+  const impact = impactView(f.impact, f.aiNotes);
   return (
     <article
       ref={ref}
@@ -63,6 +67,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs text-muted-foreground">{f.id}</span>
           <SeverityBadge level={f.severity} />
+          <ScannerRating finding={f} />
           <span className="font-mono text-xs text-muted-foreground">{f.rating}</span>
           {f.score != null && <span className="ml-auto text-[26px] leading-none tabnums text-foreground">{f.score.toFixed(1)}</span>}
           <nav aria-label="Finding order" className={cn("flex items-center gap-0.5", f.score == null && "ml-auto")}>
@@ -78,6 +83,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
           </nav>
         </div>
         <h2 className={cn("text-lg font-medium leading-snug text-foreground", WRAP)}>{f.title}</h2>
+        <AiReview finding={f} className="block text-xs" />
         {f.run && (
           <p className="text-xs text-muted-foreground">
             From{" "}
@@ -88,7 +94,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
         )}
       </header>
 
-      <ScrollRegion label="Finding details" className="dash-finding-body">
+      <ScrollArea label="Finding details" className="dash-finding-body" viewportClassName="dash-finding-body-viewport" media={FIXED_FRAME}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs">
           {[
             ["Target", f.target],
@@ -131,14 +137,14 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
           </section>
         )}
 
-        {(f.description || f.impact) && (
+        {(f.description || impact.text) && (
           <section>
             <h3 className="mb-1 text-[13px] font-medium text-foreground">Description</h3>
             {f.description && <p className={cn("text-sm leading-relaxed text-muted-foreground", WRAP)}>{f.description}</p>}
-            {f.impact && (
+            {impact.text && (
               <p className={cn("mt-2 text-sm leading-relaxed text-muted-foreground", WRAP)}>
-                <span className="text-foreground">Impact · </span>
-                {f.impact}
+                <span className="text-foreground">Impact{impact.fromAi ? " (AI, not verified)" : ""} · </span>
+                {impact.text}
               </p>
             )}
           </section>
@@ -165,19 +171,15 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
               </p>
             )}
             {shown.length > 0 && (
-              <ScrollRegion
-                label="Evidence"
-                className={cn(
-                  "dash-tile overflow-x-auto rounded-lg p-3 font-mono text-[11px] leading-relaxed",
-                  unmasked && revealable && "ring-1 ring-[var(--sev-critical)]",
-                )}
-              >
-                {shown.map((e, i) => (
-                  <div key={i} className={cn("whitespace-pre", EV_STYLE[e.tone])}>
-                    {e.text}
-                  </div>
-                ))}
-              </ScrollRegion>
+              <ScrollArea axis="x" label="Evidence" className={cn("dash-tile rounded-lg", unmasked && revealable && "ring-1 ring-[var(--sev-critical)]")}>
+                <div className="w-max min-w-full p-3 font-mono text-[11px] leading-relaxed">
+                  {shown.map((e, i) => (
+                    <div key={i} className={cn("whitespace-pre", EV_STYLE[e.tone])}>
+                      {e.text}
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
             )}
           </section>
         )}
@@ -230,22 +232,23 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
                   </div>
                 );
               }
+              const note = f.falsePositive ? null : checkNote(ev, f.validation);
               if (ev.status === "INCONCLUSIVE") {
                 return (
                   <p className="text-sm text-purple-400">
-                    {ev.reason ? `Inconclusive: ${ev.reason}` : "Inconclusive"}
+                    {note ?? (ev.reason ? `Inconclusive: ${ev.reason}` : "Inconclusive")}
                   </p>
                 );
               }
               if (ev.status === "DEFERRED") {
                 return (
                   <p className="text-sm text-muted-foreground">
-                    {ev.reason ? `Deferred: ${ev.reason}` : "Deferred"}
+                    {note ?? (ev.reason ? `Deferred: ${ev.reason}` : "Deferred")}
                   </p>
                 );
               }
               if (ev.status === "UNVERIFIED") {
-                return <p className="text-sm text-muted-foreground">Unverified — needs analyst review.</p>;
+                return <p className="text-sm text-muted-foreground">{note ?? "Unverified"} — needs analyst review.</p>;
               }
             }
             if (
@@ -256,15 +259,19 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
             ) {
               return <p className="text-sm text-muted-foreground">legacy, not verified</p>;
             }
+            // only here: legacy-confirmed wording wins over the note
+            const fallbackNote = ev && !f.falsePositive ? checkNote(ev, f.validation) : null;
             return (
               <p className="text-sm text-muted-foreground">
-                {f.validation ? `${f.validation} — needs analyst review.` : "Unconfirmed — needs analyst review."}
+                {fallbackNote
+                  ? `${fallbackNote} — needs analyst review.`
+                  : f.validation ? `${f.validation} — needs analyst review.` : "Unconfirmed — needs analyst review."}
               </p>
             );
           })()}
         </section>
 
-        {f.aiNotes && (f.aiNotes.explanation || f.aiNotes.impact || f.aiNotes.remediation || f.aiNotes.uncertainty) && (
+        {f.aiNotes && (f.aiNotes.explanation || (f.aiNotes.impact && !impact.fromAi) || f.aiNotes.remediation || f.aiNotes.uncertainty) && (
           <section>
             <h3 className="mb-1 text-[13px] font-medium text-foreground">
               AI assessment (not verified)
@@ -274,7 +281,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
                 {f.aiNotes.explanation}
               </p>
             )}
-            {f.aiNotes.impact && (
+            {f.aiNotes.impact && !impact.fromAi && (
               <p className={cn("mt-2 text-sm leading-relaxed text-muted-foreground", WRAP)}>
                 <span className="text-foreground">Impact · </span>
                 {f.aiNotes.impact}
@@ -360,7 +367,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
             </span>
           )}
         </footer>
-      </ScrollRegion>
+      </ScrollArea>
     </article>
   );
 });

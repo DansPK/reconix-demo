@@ -9,18 +9,23 @@ import { Check, Copy, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
+/** Write `text` (or what the function returns when pressed) to the clipboard; never throws. */
+export async function copyText(text: string | (() => string)): Promise<"copied" | "failed"> {
+  try {
+    await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
+    return "copied";
+  } catch {
+    return "failed";
+  }
+}
+
 export function CopyButton({ text, label, className }: { text: string | (() => string); label: string; className?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(typeof text === "function" ? text() : text);
-      setState("copied");
-    } catch {
-      setState("failed");
-    }
+    setState(await copyText(text));
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState("idle"), 1_800);
   };

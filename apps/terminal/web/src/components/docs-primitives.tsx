@@ -1,7 +1,7 @@
 import { Children, cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Info, TriangleAlert } from "lucide-react";
 import { CopyButton } from "@/components/ui/copy-button";
-import { ScrollRegion } from "@/components/ui/scroll-region";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,17 +58,15 @@ export function withPage(body: ReactNode, page: string): ReactNode {
 }
 
 /** A code block with a Copy button (the button copies exactly the text shown). A long line
-    scrolls sideways inside the block, which is then a tab stop named "Code" (ScrollRegion). */
+    scrolls sideways inside the block, which is then a tab stop named "Code" (ScrollArea). */
 export function Code({ children, label = "Copy code" }: { children: string; label?: string }) {
   return (
     <div className="docs-code group relative">
-      <ScrollRegion
-        as="pre"
-        label="Code"
-        className="overflow-x-auto rounded-lg border border-border bg-card p-4 pr-24 font-mono text-[13px] leading-relaxed text-foreground"
-      >
-        <code>{children}</code>
-      </ScrollRegion>
+      <ScrollArea axis="x" label="Code" className="rounded-lg border border-border bg-card">
+        <pre className="w-max min-w-full p-4 pr-24 font-mono text-[13px] leading-relaxed text-foreground">
+          <code>{children}</code>
+        </pre>
+      </ScrollArea>
       <CopyButton text={children} label={label} className="docs-copy absolute right-2 top-2" />
     </div>
   );
@@ -137,7 +135,7 @@ export type TableRow = { key: React.ReactNode; value: React.ReactNode };
  */
 export function DocTable({ head, rows, caption }: { head: [string, string]; rows: TableRow[]; caption: string }) {
   return (
-    <ScrollRegion label={caption} className="overflow-x-auto rounded-lg border border-border">
+    <ScrollArea axis="x" label={caption} className="rounded-lg border border-border">
       <table className="docs-table w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-card font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -161,7 +159,7 @@ export function DocTable({ head, rows, caption }: { head: [string, string]; rows
           ))}
         </tbody>
       </table>
-    </ScrollRegion>
+    </ScrollArea>
   );
 }
 

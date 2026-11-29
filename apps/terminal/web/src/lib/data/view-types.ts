@@ -39,6 +39,10 @@ export interface FindingView {
   validatedCvssVector?: string;
   sourceClaims?: string[];
   reviewHistory?: string[];
+  /** The AI's triage opinion as a label ("AI: likely false alarm — …"); never a decision. */
+  aiReview?: string;
+  /** The highest severity a scanner gave (unverified); shown only when `severity` is UNKNOWN. */
+  scannerSeverity?: string;
   evidenceSummary?: string;
   triageNote?: string;
   score: number | null; // CVSS, when the finding has one
@@ -64,6 +68,8 @@ export interface FindingView {
     proofLines?: string[];
     legacy?: boolean;
     reason?: string | null;
+    coverageStatus?: string | null;
+    attempts?: number;
   };
   aiNotes?: {
     schemaVersion?: number;

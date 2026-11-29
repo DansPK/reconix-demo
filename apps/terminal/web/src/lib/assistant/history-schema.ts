@@ -5,6 +5,7 @@
    reads the same shapes back from the conversation routes. Pure: browser and server. */
 import { z } from "zod";
 
+import { cutText } from "@/lib/text";
 import { redact } from "./redact";
 import { CardSchema, CONVERSATION_ID, KnowledgeNamesSchema, MAX_CARDS, ScopeRefSchema, SourcesSchema } from "./protocol";
 import { MAX_QUESTION } from "./request";
@@ -109,5 +110,5 @@ export function cleanTitle(text: string, max: number = MAX_TITLE): string {
     .replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
-  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
+  return flat.length > max ? `${cutText(flat, max - 1).trimEnd()}…` : flat;
 }

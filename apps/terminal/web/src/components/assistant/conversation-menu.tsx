@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, History, Loader, Trash2, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { ConversationSummary } from "@/lib/assistant/history-schema";
 import { ago, type Group, groupOf } from "@/lib/assistant/when";
 import { useAssistant } from "./assistant-provider";
@@ -146,7 +147,7 @@ export function ConversationMenu() {
               <X aria-hidden />
             </IconButton>
           </div>
-          <div className="ai-menu-list">
+          <ScrollArea className="ai-menu-list" viewportClassName="ai-menu-list-viewport">
             {history.status === "loading" && !history.items.length ? (
               <p className="ai-menu-state" role="status">
                 <Loader className="mr-1.5 inline size-3.5 animate-spin" aria-hidden /> Loading conversations…
@@ -181,7 +182,7 @@ export function ConversationMenu() {
                 </section>
               ))
             )}
-          </div>
+          </ScrollArea>
           <div className="ai-menu-foot">
             {confirmAll ? (
               <div className="flex w-full flex-col gap-2" role="group" aria-label="Delete all conversations?">

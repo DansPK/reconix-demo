@@ -64,6 +64,7 @@ const finding = {
     suggested_category: null,
     evidence_refs: [],
     model: null,
+    reason: null,
   },
 };
 

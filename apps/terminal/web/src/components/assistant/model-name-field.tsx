@@ -6,6 +6,7 @@
    computer lists). Falls back to a text input only for remote custom servers that cannot list. */
 
 import { Check } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { type ModelList } from "./model-picker-rules";
 import { NOT_A_LOGIN } from "./model-key-field";
@@ -73,7 +74,7 @@ export function ModelNameField({ id, list, choice, onChoice }: Props) {
           />
         </div>
       ) : (
-        <div
+        <ScrollArea
           id={select}
           role="radiogroup"
           aria-labelledby={labelId}
@@ -111,7 +112,7 @@ export function ModelNameField({ id, list, choice, onChoice }: Props) {
               })}
             </ul>
           )}
-        </div>
+        </ScrollArea>
       )}
       {shownNote && (
         <p id={note} className="ai-hint">

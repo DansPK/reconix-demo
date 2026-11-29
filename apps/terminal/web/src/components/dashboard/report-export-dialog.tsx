@@ -12,6 +12,7 @@ import { useModalDialog } from "@/components/ui/use-modal-dialog";
 import type { ReportFormat } from "@/lib/api/reports";
 import { EXPORT_FORMATS, type ExportFormat } from "@/lib/report/formats";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export type ExportSeverity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "NONE" | "UNKNOWN";
 
@@ -435,18 +436,18 @@ export function ReportExportDialog({
           </div>
           {/* a tab stop with a name: the preview scrolls, so the keys must reach it (axe
               scrollable-region-focusable) */}
-          <div
+          <ScrollArea
             role="region"
             aria-label={`Preview · ${spec.title}`}
             tabIndex={0}
-            className="h-[360px] overflow-y-auto rounded-xl border border-border bg-background/60 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-[360px] rounded-xl border border-border bg-background/60 p-3"
           >
             {selected === "PDF" && <PdfPreview doc={activeDoc} />}
             {selected === "DOCX" && <DocxPreview doc={activeDoc} />}
             {selected === "JSON" && (
               <pre className="whitespace-pre-wrap break-words font-mono text-[11.5px] leading-relaxed text-foreground">{jsonContent}</pre>
             )}
-          </div>
+          </ScrollArea>
         </div>
 
         <footer className="ui-dialog-foot items-center justify-between">

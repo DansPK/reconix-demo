@@ -11,6 +11,7 @@ import { type Card, CardSchema } from "@/lib/assistant/protocol";
 import { MASK } from "@/lib/assistant/redact";
 import { assessmentView } from "@/lib/data/adapt";
 import { type Assessment, FINDING_SEVERITIES, STATUSES } from "@/lib/data/schema";
+import { findingCategory, severityBucket } from "@/lib/report/counts";
 
 import { sampleAssessments } from "./fixtures";
 
@@ -106,7 +107,9 @@ describe("pickCards", () => {
     expect(card.total).toBe(samples.reduce((n, a) => n + real(a).length, 0));
     expect(Object.keys(card.counts)).toEqual([...FINDING_SEVERITIES]); // the whole scale, so nothing unrated is lost
     for (const s of FINDING_SEVERITIES) {
-      expect(card.counts[s]).toBe(samples.reduce((n, a) => n + real(a).filter((f) => (f.effective_severity || f.severity) === s).length, 0));
+      // the report's rule (severityBucket): a saved finding with no rated category counts under NONE
+      const counted = (f: (typeof samples)[number]["findings"][number]) => severityBucket(findingCategory(f), f.effective_severity || f.severity) === s;
+      expect(card.counts[s]).toBe(samples.reduce((n, a) => n + real(a).filter(counted).length, 0));
     }
     const top = rankFindings(scopedViews(views, null))[0];
     expect(card.items[0]).toMatchObject({ id: top.finding.id, severity: top.finding.severity, run: { uid: top.view.uid } });

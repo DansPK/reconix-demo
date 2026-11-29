@@ -21,6 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Hourglass, Loader, Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 
 import { IconButton } from "@/components/ui/icon-button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/components/ui/toast";
 import { ConfirmDialog } from "./confirm-dialog";
 import { type Preset, type PresetId, PRESET_IDS, PRESETS, presetOf } from "@/lib/assistant/models/presets";
@@ -185,7 +186,7 @@ export function ModelList({ models, fromForm, onChosen, onAdd }: Props) {
 
   if (!view) {
     return (
-      <div ref={root} className="ai-picker-body">
+      <ScrollArea viewportRef={root} className="ai-picker-body" viewportClassName="ai-picker-body-viewport">
         {status === "error" ? (
           <div className="ai-menu-state" role="alert">
             <p>Couldn&apos;t load the models: {loadError}</p>
@@ -207,7 +208,7 @@ export function ModelList({ models, fromForm, onChosen, onAdd }: Props) {
             <span className="sr-only">Loading the models…</span>
           </div>
         )}
-      </div>
+      </ScrollArea>
     );
   }
 
@@ -338,7 +339,7 @@ export function ModelList({ models, fromForm, onChosen, onAdd }: Props) {
         </div>
       )}
 
-      <div className="ai-picker-body" aria-busy={models.pending !== null}>
+      <ScrollArea className="ai-picker-body" viewportClassName="ai-picker-body-viewport" aria-busy={models.pending !== null}>
         {status === "error" && (
           <p className="ai-error-text ai-picker-error" role="alert">
             {loadError}
@@ -507,7 +508,7 @@ export function ModelList({ models, fromForm, onChosen, onAdd }: Props) {
             {error}
           </p>
         )}
-      </div>
+      </ScrollArea>
       <div className="ai-picker-foot ai-picker-foot-list">
         <span className="ai-picker-keys" aria-hidden>
           <kbd className="ai-picker-kbd">↑↓</kbd> move <kbd className="ai-picker-kbd">↵</kbd> {tab === "providers" ? "open or set up" : "use"} <kbd className="ai-picker-kbd">esc</kbd> close

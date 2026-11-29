@@ -8,6 +8,8 @@
    - on close: back to the opener when focus was in the assistant (or lost), else left alone. */
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 
+import { focusIsResting } from "@/lib/scroll";
+
 const FOCUSABLE = "button, a[href], input, textarea, select, [tabindex]:not([tabindex='-1'])";
 const FIELD = "input:not([type=hidden]):not([disabled]), textarea:not([disabled])";
 const RECENT_MS = 1000; // a pointerdown older than this didn't open it (Back, Forward…)
@@ -63,7 +65,9 @@ export function useReturnFocus(stage: RefObject<HTMLElement | null>) {
       const active = document.activeElement;
       const stayed = active === opener.current || active === focusedAtOpen.current;
       const held = !!active?.closest('[role="dialog"], [aria-expanded="true"]');
-      const free = !active || active === document.body || stayed || (!!s?.contains(active) && !held);
+      // resting: the page's scroller took the focus on load so the keys scroll (lib/scroll.ts),
+      // which is where a direct address to the assistant finds it
+      const free = focusIsResting(active) || stayed || (!!s?.contains(active) && !held);
       if (free && composer && !composer.disabled) composer.focus({ preventScroll: true });
     },
     [stage],

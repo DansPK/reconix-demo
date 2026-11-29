@@ -16,6 +16,7 @@
 import { redact } from "@/lib/assistant/redact";
 import { clock, duration, hourMinute, minutesLimit, shortDay } from "@/lib/data/format";
 import { FINDING_SEVERITIES, SEVERITIES } from "@/lib/data/schema";
+import { severityBucket } from "@/lib/report/counts";
 import type { ApprovalView, AssessmentView, FindingSeverity, FindingView, PhaseView, ScopeView } from "@/lib/data/view-types";
 
 import { activityCard } from "./derive-activity";
@@ -87,12 +88,13 @@ export function findingRow(f: FindingView, run: FindingRow["run"] = null): Findi
 
 /** Findings by Severity, over the four SEVERITIES (Critical first, each even at 0): counts and
     shares by severity, review state and the top CVSS scores. False positives are left out of
-    every count, so its total is the summary strip's (findingsSummary). */
+    every count, so its total is the summary strip's (findingsSummary). Severity is counted as the
+    report counts it (severityBucket): a hardening or informational finding is under NONE. */
 export function findingsSlice(rows: FindingRow[]): FindingsSlice {
   const counted = rows.filter((f) => !f.falsePositive);
   const total = counted.length;
   const severity = SEVERITIES.map((level) => {
-    const count = counted.filter((f) => f.severity === level).length;
+    const count = counted.filter((f) => severityBucket(f.findingCategory, f.severity) === level).length;
     return { level, count, share: total ? Math.round((count / total) * 100) : 0, frac: total ? count / total : 0 };
   });
   const top = counted
@@ -113,12 +115,13 @@ export function findingsSlice(rows: FindingRow[]): FindingsSlice {
 
 /** The summary strip's Findings card: every finding (false positives left out, so the same
     total as Findings by Severity), the worst severity present and how many need review. */
-export function findingsSummary(rows: Pick<FindingView, "severity" | "falsePositive" | "needsReview">[]): SummaryStrip["findings"] {
+export function findingsSummary(rows: Pick<FindingView, "severity" | "findingCategory" | "falsePositive" | "needsReview">[]): SummaryStrip["findings"] {
   const counted = rows.filter((f) => !f.falsePositive);
-  const worst = FINDING_SEVERITIES.find((level) => counted.some((f) => f.severity === level)) ?? null;
+  const levels = counted.map((f) => severityBucket(f.findingCategory, f.severity));
+  const worst = FINDING_SEVERITIES.find((level) => levels.includes(level)) ?? null;
   return {
     total: counted.length,
-    worst: worst ? { level: worst, count: counted.filter((f) => f.severity === worst).length } : null,
+    worst: worst ? { level: worst, count: levels.filter((l) => l === worst).length } : null,
     needsReview: counted.filter((f) => f.needsReview).length,
     link: { view: "findings", filters: {}, label: "Open all findings" },
   };

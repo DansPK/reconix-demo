@@ -41,7 +41,7 @@ export default defineConfig({
   projects: [
     {
       name: "parallel",
-      testMatch: /\/(access|assessments|findings|docs|dashboard-fit|scroll|a11y|pages|reports|live-refresh)\.spec\.ts$/,
+      testMatch: /\/(access|assessments|findings|docs|dashboard-fit|scroll|scroll-history|a11y|pages|reports|live-refresh)\.spec\.ts$/,
       fullyParallel: true,
       use: { ...DESKTOP, reducedMotion: "reduce" },
     },

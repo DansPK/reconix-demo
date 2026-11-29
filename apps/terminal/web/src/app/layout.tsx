@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { PageScroll } from "@/components/ui/page-scroll";
 import { ReconixSplash } from "@/components/ui/reconix-splash";
 import { Toaster } from "@/components/ui/toast";
 import { SITE_NAME } from "@/lib/site";
@@ -25,9 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <ReconixSplash />
         {/* No smooth scrolling library: the dashboard and the docs (which share its frame)
-            scroll natively, because on a desktop frame the scroller is the content area
-            (.dash-content), not the window. */}
-        {children}
+            scroll natively, on a desktop frame in the content area (.dash-content), elsewhere in
+            the page's own scroll area, which holds every page: the window never scrolls. Every
+            scrollbar is Radix UI Scroll Area (components/ui/scroll-area.tsx). */}
+        <PageScroll>{children}</PageScroll>
         <Toaster />
       </body>
     </html>

@@ -6,7 +6,7 @@
    `scrollToBottom()`.
 
      const { ref, atBottom, scrollToBottom } = useStickToBottom<HTMLDivElement>();
-     <div ref={ref} role="log" className="min-h-0 flex-1 overflow-y-auto">…</div>
+     <ScrollArea viewportRef={ref} role="log" className="min-h-0 flex-1">…</ScrollArea>
      <ScrollToBottom show={!atBottom} onClick={scrollToBottom} />
      scrollToBottom({ instant: true }); // jump, e.g. when a long saved conversation opens
      scrollToTop(); // show the start and stop following (a welcome screen)

@@ -18,6 +18,7 @@ import { documentsOf, type Graph, type GraphNode, TYPE_LABEL } from "@/lib/knowl
 import { matchedRanges, partsOf, type Span, snippetOf, splitHighlightSegments } from "@/lib/knowledge/highlight";
 
 import type { Passages } from "./use-passages";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface Props {
   graph: Graph;
@@ -221,7 +222,7 @@ export function GraphDetails({ graph, node, onFocus, passages, initialPart = nul
         ))}
       </div>
 
-      <div className="kn-details-body" ref={body} role="tabpanel">
+      <ScrollArea className="kn-details-body" viewportClassName="kn-details-body-viewport" viewportRef={body} hostProps={{ role: "tabpanel" }}>
         {tab === "overview" &&
           (linked.length ? (
             <>
@@ -317,7 +318,7 @@ export function GraphDetails({ graph, node, onFocus, passages, initialPart = nul
             })}
           </ul>
         )}
-      </div>
+      </ScrollArea>
     </aside>
   );
 }

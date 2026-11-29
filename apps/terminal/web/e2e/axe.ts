@@ -7,7 +7,7 @@ import { type Page, type TestInfo } from "@playwright/test";
 import { AXE_MOTION } from "../playwright.config";
 import { expect } from "./fixtures";
 
-import { hydrated } from "./support";
+import { hydrated, openView } from "./support";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -100,7 +100,7 @@ export async function axe(page: Page, name: string) {
 export async function show(page: Page, url: string) {
   await page.goto(url);
   // a dashboard view, or the assistant's composer (the views are all hidden behind it)
-  const ready = /^\/assistant(\/|\?|$)/.test(url) ? page.getByRole("textbox", { name: /^Ask about/ }).last() : page.locator("main > :not([hidden])").first();
+  const ready = /^\/assistant(\/|\?|$)/.test(url) ? page.getByRole("textbox", { name: /^Ask about/ }).last() : openView(page).first();
   await expect(ready).toBeVisible();
   await hydrated(page);
 }
