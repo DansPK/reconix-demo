@@ -270,7 +270,9 @@
       ],
       "source_claims": [
         "schemathesis: Stock adjustment endpoint needs no login"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -322,7 +324,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Supplier cost prices returned to store staff"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -374,7 +378,9 @@
       "validation_proof": [],
       "source_claims": [
         "httpx: Old API version still answers"
-      ]
+      ],
+      "ai_review": "AI: unsure — matched on a version only",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "004",
@@ -426,7 +432,9 @@
       "validation_proof": [],
       "source_claims": [
         "httpx: Clock skew allows reused request signatures"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

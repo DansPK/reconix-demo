@@ -275,7 +275,9 @@
       ],
       "source_claims": [
         "Nuclei: SQL injection in catalog search"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "001",
@@ -340,7 +342,9 @@
       ],
       "source_claims": [
         "Nuclei: Unauthenticated access to order records"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "005",
@@ -396,7 +400,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Outdated JavaScript dependency with a known CVE"
-      ]
+      ],
+      "ai_review": "AI: unsure — matched on a version only",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -448,7 +454,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Reflected input in search page"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -500,7 +508,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Session cookie missing SameSite"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

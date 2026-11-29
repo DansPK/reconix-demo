@@ -253,7 +253,9 @@
       "validation_proof": [],
       "source_claims": [
         "schemathesis: Refund amount accepted from the client"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     }
   ],
   "reports": [],

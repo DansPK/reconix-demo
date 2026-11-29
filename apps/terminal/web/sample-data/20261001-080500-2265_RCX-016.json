@@ -236,7 +236,9 @@
       ],
       "source_claims": [
         "Nuclei: Trade customer can edit another account's price list"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -289,7 +291,9 @@
       "validation_proof": [],
       "source_claims": [
         "Katana: Order export downloadable without signing in"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "003",
@@ -341,7 +345,9 @@
       "validation_proof": [],
       "source_claims": [
         "dalfox: Product review shown without encoding"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "004",
@@ -393,7 +399,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Stock API error returns a stack trace"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -445,7 +453,9 @@
       "validation_proof": [],
       "source_claims": [
         "httpx: Session cookie missing SameSite"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [
