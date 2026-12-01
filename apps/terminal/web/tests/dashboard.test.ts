@@ -25,6 +25,8 @@ import { tabStop } from "@/components/dashboard/use-mark-nav";
 import { MASK } from "@/lib/assistant/redact";
 import { assessmentView, findingView, kindOf } from "@/lib/data/adapt";
 import type { Assessment, Finding, Severity } from "@/lib/data/schema";
+import type { AssessmentView } from "@/lib/data/view-types";
+import { severityBucket } from "@/lib/report/counts";
 import { APPROVAL_STATE, POLICY_DECISION, STEP_STATUS } from "@/lib/status";
 
 import { sampleAssessments } from "./fixtures";
@@ -42,6 +44,10 @@ const everySeverity: Assessment = (() => {
 })();
 /** The levels Findings by Severity lists, in its order: the whole scale. */
 const CARD = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
+const CARD_LEVELS = CARD as Severity[];
+/** What Findings by Severity counts at each of its four levels: the report's rule. */
+const byReportRule = (vs: AssessmentView[]) =>
+  CARD_LEVELS.map((level) => vs.flatMap((v) => v.findings).filter((f) => !f.falsePositive && severityBucket(f.findingCategory, f.severity) === level).length);
 const activityOf = (a: Assessment) => deriveDashboard(assessmentView(a)).cards.activity as Extract<ActivityCard, { mode: "events" }>;
 const executionOf = (a: Assessment) => deriveDashboard(assessmentView(a)).cards.execution as Extract<ExecutionCard, { mode: "phases" }>;
 const inAxis = (p: number) => p >= 0 && p <= 1;
@@ -191,7 +197,7 @@ describe("deriveDashboard", () => {
     expect(d.findingTotal).toBe(real.length);
     expect(summary.findings.total).toBe(real.length);
     expect(findings.total).toBe(real.length);
-    expect(findings.severity.reduce((n, s) => n + s.count, 0)).toBe(real.length);
+    expect(findings.severity.map((s) => s.count)).toEqual(byReportRule([assessmentView(a)]));
     expect(findings.review.confirmed + findings.review.needsReview + findings.review.closed).toBe(real.length);
     expect(summary.tools.steps).toBe(tools(a).length);
     expect(summary.tools.requests).toBe(a.run.requests);
@@ -400,7 +406,7 @@ describe("deriveOverall", () => {
     // the card: the four levels in order, counting what the strip counts
     expect(all.cards.findings.severity.map((s) => s.level)).toEqual(CARD);
     expect(all.cards.findings.total).toBe(real.length);
-    expect(all.cards.findings.severity.reduce((n, s) => n + s.count, 0)).toBe(real.length);
+    expect(all.cards.findings.severity.map((s) => s.count)).toEqual(byReportRule(views));
     expect(summary.tools.steps).toBe(samples.reduce((n, a) => n + tools(a).length, 0));
     expect(summary.tools.requests).toBe(samples.reduce((n, a) => n + a.run.requests, 0));
     expect(all.waiting).toBe(samples.filter((a) => a.status === "Awaiting input").length);

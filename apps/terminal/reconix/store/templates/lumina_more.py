@@ -324,7 +324,7 @@ _ROWS = {
          "rbac.yml:14  role cluster-admin bound to ci-deployer"),
         ("C", "read", "Registry password committed in pipeline file", "ci/release.yml:22",
          "gitleaks", "CWE-798 OWASP A07:2021",
-         "The image registry password is written in the pipeline file.",
+         "The pipeline file holds the image registry password in plain text.",
          "Anyone with repository access could push images.",
          "Move it to the pipeline's secret store and rotate it.",
          "release.yml:22  registry login value •••••••• (masked)"),

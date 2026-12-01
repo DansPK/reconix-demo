@@ -72,7 +72,6 @@ class ReconixApp(NavigationMixin, RunHostMixin, ActionsMixin, DialogsMixin,
         self.findings_sort: str = "severity"
         self.activity_expanded = False           # Ctrl+O: list the steps Reconix finished
         self.splash_seconds = 0.0                # how long the launch splash plays (0: none)
-        self.motion_flow = ""                    # the flow screen that last faded in
         self._init_run_host()
         self._init_web()
 

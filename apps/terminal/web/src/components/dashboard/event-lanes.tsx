@@ -16,6 +16,7 @@ import { Legend } from "@/components/dashboard/legend";
 import { MarkDetails, closeTo } from "@/components/dashboard/mark-details";
 import type { ActivityCard, ActivityEvent, ActivityMark } from "@/components/dashboard/overview-types";
 import { useMarkNav } from "@/components/dashboard/use-mark-nav";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type Events = Extract<ActivityCard, { mode: "events" }>;
 
@@ -58,7 +59,7 @@ export function EventLanes({ data }: { data: Events }) {
 
   return (
     <>
-      <div className="dash-chart-scroll">
+      <ScrollArea axis="x" className="dash-chart-scroll" viewportClassName="dash-chart-scroll-viewport">
         <div
           ref={group}
           role="group"
@@ -114,7 +115,7 @@ export function EventLanes({ data }: { data: Events }) {
           })}
           <Axis ticks={data.ticks} className="dash-lane-axis" />
         </div>
-      </div>
+      </ScrollArea>
       <p id={hint} className="sr-only">
         Arrow keys move between events; Enter opens their details.
       </p>

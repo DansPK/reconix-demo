@@ -304,3 +304,48 @@ limit, and its table no longer widens the page on a phone.
 - Already present and left alone: an occasional React streaming error (`$RS`, `parentNode` of
   null; 4 of 160 loads before, 2 of 160 after), a 503 from `/api/knowledge/reingest`, CSP
   messages on the 404 page, and 6-7 px of vertical scroll on the Overview at 1280x760.
+
+## 8d19319 refresh (2026-11-29): web dashboard
+
+Compared `reconix-core-backend` `apps/web` from `c943971` to Develop `8d19319` (40 commits)
+with `apps/terminal/web`. Files the demo still had identical to upstream `c943971` were taken
+at `8d19319`; the others were three-way merged. Web dashboard only.
+
+### (a) Audience-visible: ported
+
+| Upstream | Demo |
+| --- | --- |
+| `0c2de431` → `ddb2efce` → `5ee1ebe9`, `8b570688`: Radix Scroll Area for every scrollbar, the page included | End state only: `@radix-ui/react-scroll-area` `1.4.0` (exact pin; OverlayScrollbars was added and removed upstream, so it is not here). `ui/scroll-area.tsx`, `scroll-options.ts`, `page-scroll.tsx`, `dashboard/content-area.tsx`, `styles/scrollbars.css`, `lib/scroll.ts`; `ui/scroll-region.tsx` is gone. The Evidence box keeps the reveal toggle's red ring |
+| `683d24b5`, `dcc38936` | Chat input's scrollbar inside its border; findings panes scroll rows and body on the fixed frame (`assistant.css`, `findings.css`) |
+| `2c0c3638`, `f90a6365` | Copy button under each assistant message, named for what it copies (`message-copy.tsx`, `copy-button.tsx`, `code-block.tsx`) |
+| `14cc2e1b`, `26f7037c` | AI triage opinion and scanner's rating (`triage-labels.tsx`, `lib/data/triage.ts`). Snapshot fields `ai_review` and `scanner_severity` are optional in `schema.ts`; `sample-data/` is unchanged, so nothing shows until the TUI writes them |
+| `8ca9ef0d`, `f34c8a4e` | Why a finding is not confirmed (`checkNote`); the AI's impact when a finding has none (`lib/impact.ts`), in the detail, HTML and DOCX report |
+| `c44d81fe` | Severity totals counted by the report's rule (`severityBucket`) in `derive.ts` (the demo's own `findingsSlice`/`findingsSummary`), `insights.ts`, and the demo's `lib/api/local.ts` (`findings_by_severity`, `worst_severity`), so `tests/totals.test.ts` still agrees across views. The sample data's one hardening finding now counts under NONE |
+| `ad357393`, `bc1cc4a7`, `fbfc0767` | Reports with no run picked opens the first report; printing prints the whole page; Back/Forward restore the scroll (`view-url.ts`, `scrollbars.css`, `page-scroll-memory.ts`) |
+| `4a3a3b82`, `e20b2410` | Streamed table's header held until its separator; the held-back end grows in over 300 ms; a direct `/assistant` puts the focus in the composer |
+| `c17702a7` (composer, findings search), `b4d6e229`, `29e5bbf8` | A double click on Send does not stop the canned answer it started (the demo chat has Stop); Findings search shows the cleaned `?q=` |
+| `6f199ba0` (web part) | Code blocks close only on a long enough fence, no half emoji, no "1024 KB"; masking of JSON and longer-named secrets |
+| e2e | Scroll checks read the Radix page viewport (`8b570688`), `scroll-history.spec.ts` |
+
+### (b) Not ported
+
+| Commits | Why |
+| --- | --- |
+| `3142f073`, `9fb2d426`, `c560f489`, `50b57b7d` | Keep chat state across a live-refresh remount or a session change; the demo has neither live refresh by default nor a real session |
+| `286350a4` | Welcoming empty Overview: the demo always has saved runs, so it can't show |
+| `6c9f570c`, `27442b78`, `c41fd39d`, `3e0f937f` | Core API summary, contract-mismatch, 401/403, server-side question masking |
+| `779dfb07`, `99677b03`, `26204a67`, `45701683`, `b692f9e0`, `c17702a7` (upload, gate) | Sign-in link file, upload name masking and upload rate limit |
+| `4a3a3b82` (`dashboard-data.ts`, `assistant-feed.tsx`) | Streaming placeholder model; the demo reads the model before the first byte |
+| `5ca5f60b` | Sample-data classification; the demo's `sample-data/` is owned by the TUI sync |
+| Docs and e2e-only (`1a87a237`, `7de7acfa`, `aa50c6d1`, `19e4df76`, `6914f431`, `98de34f5`, `assistant-live`, `inputs*`) | No demo surface, or live-refresh/Core API stand-ins |
+
+### Validation
+
+- `npm run typecheck`, `npm run lint` (0 errors, the same 3 warnings), `npm run build`: pass.
+- Portable vitest suite: 68 files, **1195 passed**, 9 skipped, 0 failed; before: 57 files, 987
+  passed, 9 skipped.
+- Playwright with system Chrome, `parallel` project, `scroll`, `findings`, `pages`,
+  `dashboard-fit` (+ the new `scroll-history`, `reports`): the same 5 failures as before the
+  change (dashboard-fit 1280x760, the masked-login Word export, and three `pages` checks);
+  `scroll` 390x844 failed once before and passed after. `pages.spec.ts` now expects Reports to
+  open the newest report in place (`ad357393`); row selectors read `ul.dash-findings-rows-list`.

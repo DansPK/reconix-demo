@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import type { Status } from "@/lib/data/view-types";
 import { RUN_STATUS } from "@/lib/status";
 import { DOCS } from "@/lib/docs-nav";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 
 const many = (rows: CountRow[], noun: string) => (rows.length === 1 ? rows[0].name : `${rows.length} ${noun}`);
@@ -35,18 +36,20 @@ function CountsChip({
   return (
     <Popover triggerClassName={CHIP} triggerAriaLabel={label} align={align} panelClassName="w-[260px] space-y-2.5 p-3 text-xs" triggerContent={<ChipTrigger label={label} value={value} />}>
       <p className="text-muted-foreground">{heading}</p>
-      <ul className="max-h-[220px] space-y-1 overflow-y-auto">
-        {rows.map((r) => (
-          <li key={r.name} className="flex items-center justify-between gap-3">
-            {statuses && r.name in RUN_STATUS ? (
-              <StatusBadge meaning={RUN_STATUS[r.name as Status]} />
-            ) : (
-              <span className={r.count ? "truncate font-mono text-[11px] text-foreground" : "truncate font-mono text-[11px] text-muted-foreground"}>{r.name}</span>
-            )}
-            <span className="tabnums shrink-0 text-muted-foreground">{r.count}</span>
-          </li>
-        ))}
-      </ul>
+      <ScrollArea className="max-h-[220px]">
+        <ul className="space-y-1">
+          {rows.map((r) => (
+            <li key={r.name} className="flex items-center justify-between gap-3">
+              {statuses && r.name in RUN_STATUS ? (
+                <StatusBadge meaning={RUN_STATUS[r.name as Status]} />
+              ) : (
+                <span className={r.count ? "truncate font-mono text-[11px] text-foreground" : "truncate font-mono text-[11px] text-muted-foreground"}>{r.name}</span>
+              )}
+              <span className="tabnums shrink-0 text-muted-foreground">{r.count}</span>
+            </li>
+          ))}
+        </ul>
+      </ScrollArea>
       {children}
     </Popover>
   );

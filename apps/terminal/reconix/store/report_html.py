@@ -313,7 +313,7 @@ def _scope_block(data: Dict[str, Any]) -> str:
     approved = ('<span class="val confirmed">Approved</span>' if scope.get("approved")
                 else '<span class="val inconclusive">Not approved</span>')
     excluded = "".join(f'<span class="chip block">{esc(p)}</span>'
-                       for p in scope.get("excluded_paths", [])) or '<span class="note">none</span>'
+                       for p in view.excluded_labels(scope)) or '<span class="note">none</span>'
     actions = "".join(f'<span class="chip">{esc(a)}</span>'
                       for a in scope.get("allowed_actions", []))
     methods = "".join(f'<span class="chip">{esc(m)}</span>'

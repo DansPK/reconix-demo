@@ -3,16 +3,24 @@
    Previous / Next finding across a page end, the notice for a finding that is hidden or unknown,
    the list pane that scrolls on its own on the fixed frame while the detail keeps its header,
    with its scrollbars hidden (the detail's and the page's kept), and the phone's list → detail → Back (a history entry). The every-run list of the sample data
-   is the one with more than one page. */
+   is the one with more than one page. Each box that scrolls is the viewport of a scroll area
+   (components/ui/scroll-area.tsx); the window never scrolls, the page's scroller does
+   (support.ts PAGE_SCROLLER). */
 import { type Page } from "@playwright/test";
 
 import { unzip } from "../tests/unzip";
 import { expect, test } from "./fixtures";
 
 import { PER_PAGE } from "../src/lib/paging";
-import { counted, hydrated, sample, signIn } from "./support";
+import { CONTENT_SCROLLER, counted, hydrated, openView, PAGE_SCROLLER, pageScroll, sample, scrollPageTo, sideways, signIn } from "./support";
 
 const list = (page: Page) => page.getByRole("list", { name: "Findings", exact: true });
+/* The scrollers of the split (components/ui/list-detail.tsx, findings-list.tsx, finding-detail.tsx). */
+const ROWS = ".dash-findings-rows-viewport"; // the rows (two panes: it scrolls, the pager stays under it)
+const LIST_PANE = ".ui-split-list-viewport"; // the list pane (rows, then the pager)
+const BODY = ".dash-finding-body-viewport"; // the detail's body, under its header
+/** The rows' box, as a locator (the element the wheel over the rows scrolls). */
+const rowsBox = (page: Page) => page.locator(ROWS);
 const rows = (page: Page) => list(page).getByRole("listitem");
 const selected = (page: Page) => list(page).locator('button[aria-current="true"]');
 const pager = (page: Page) => page.getByRole("navigation", { name: "Finding pages" });
@@ -148,7 +156,7 @@ test("a run with no findings says so: no list, no filters, no pager", async ({ p
   expect(run.status).toBe("Completed");
   await go(page, `/findings/${NO_FINDINGS}`);
   await expect(page.getByRole("heading", { name: "Findings", level: 1 })).toBeVisible();
-  const view = page.locator("main > :not([hidden])"); // the Report view (hidden) says it too
+  const view = openView(page); // the Report view (hidden) says it too
   await expect(view.getByText("No findings in this assessment yet.")).toBeVisible();
   await expect(view.getByText("This assessment has no findings yet.")).toBeVisible();
   await expect(list(page)).toHaveCount(0);
@@ -254,24 +262,28 @@ test.describe("on the fixed frame (1366×768)", () => {
   test("the list pane scrolls on its own, the page does not, and the detail keeps its header", async ({ page }) => {
     await go(page, "/findings");
     await expect(rows(page)).toHaveCount(PER_PAGE);
-    const main = page.locator("main.dash-content");
+    const main = page.locator(CONTENT_SCROLLER);
     const state = () =>
-      page.evaluate(() => {
-        const ul = document.querySelector<HTMLElement>('ul[aria-label="Findings"]')!;
-        const main = document.querySelector<HTMLElement>("main.dash-content")!;
-        return { list: ul.scrollTop, listRange: ul.scrollHeight - ul.clientHeight, main: main.scrollTop, mainRange: main.scrollHeight - main.clientHeight, win: scrollY };
-      });
+      page.evaluate(
+        ([rowsSel, paneSel, mainSel]) => {
+          const at = (sel: string) => document.querySelector<HTMLElement>(sel)!;
+          const [rows, pane, main] = [at(rowsSel), at(paneSel), at(mainSel)];
+          return { list: rows.scrollTop, listRange: rows.scrollHeight - rows.clientHeight, pane: pane.scrollTop, main: main.scrollTop, mainRange: main.scrollHeight - main.clientHeight };
+        },
+        [ROWS, LIST_PANE, CONTENT_SCROLLER] as const,
+      );
     const before = await state();
-    expect(before.listRange, "ten rows do not fit the frame: the list pane must scroll").toBeGreaterThan(100);
+    expect(before.listRange, "ten rows do not fit the frame: the rows must scroll").toBeGreaterThan(100);
     expect(before.mainRange, "the content area must not scroll because of the list").toBeLessThanOrEqual(1);
 
-    const box = (await list(page).boundingBox())!;
+    const box = (await rowsBox(page).boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, 600);
     await expect.poll(async () => (await state()).list).toBeGreaterThan(100);
     const after = await state();
+    expect(after.pane, "the rows scroll, not the whole pane (the pager stays put)").toBe(0);
     expect(after.main).toBe(0);
-    expect(after.win).toBe(0);
+    expect((await pageScroll(page)).top).toBe(0);
     expect(await main.evaluate((el) => el.scrollTop)).toBe(0);
     // the keys scroll the list once a row has focus, and the page still stays put
     await rows(page).first().locator("button").click();
@@ -286,7 +298,7 @@ test.describe("on the fixed frame (1366×768)", () => {
 
     // the detail: its header (ID, severity, CVSS, title) stays in view when its body scrolls.
     // The finding: the first on the page whose body is taller than its pane.
-    const body = page.locator(".dash-finding-body");
+    const body = page.locator(BODY);
     const bodyScroll = () => body.evaluate((el) => ({ top: el.scrollTop, range: el.scrollHeight - el.clientHeight }));
     let tall = false;
     for (let i = 0; i < PER_PAGE && !tall; i++) {
@@ -305,42 +317,45 @@ test.describe("on the fixed frame (1366×768)", () => {
     const headAfter = (await head.boundingBox())!;
     expect(Math.round(headAfter.y)).toBe(Math.round(headBefore.y));
     expect(await main.evaluate((el) => el.scrollTop)).toBe(0);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect((await pageScroll(page)).top).toBe(0);
   });
 
   test("the list pane hides its scrollbars, down the side and along the bottom, and still scrolls", async ({ page }) => {
     await go(page, "/findings");
     await expect(rows(page)).toHaveCount(PER_PAGE);
+    /* A scroll area never draws the browser's bar (its viewport hides it, so none takes room);
+       it draws its own (`.ui-scroll-bar`, a child of the host) unless it hides its bars. */
     const bars = () =>
       page.evaluate(() => {
-        const of = (el: HTMLElement) => ({
-          width: getComputedStyle(el).scrollbarWidth,
-          webkit: getComputedStyle(el, "::-webkit-scrollbar").display,
-          side: el.offsetWidth - el.clientWidth, // what a vertical scrollbar takes
-          bottom: el.offsetHeight - el.clientHeight, // what a horizontal one takes
+        const of = (viewport: HTMLElement) => ({
+          width: getComputedStyle(viewport).scrollbarWidth,
+          webkit: getComputedStyle(viewport, "::-webkit-scrollbar").display,
+          side: viewport.offsetWidth - viewport.clientWidth, // what a vertical scrollbar takes
+          bottom: viewport.offsetHeight - viewport.clientHeight, // what a horizontal one takes
+          drawn: viewport.parentElement!.querySelectorAll(':scope > .ui-scroll-bar[data-orientation="vertical"]').length,
         });
         const q = (s: string) => document.querySelector<HTMLElement>(s)!;
         return {
-          pane: of(q(".dash-findings .ui-split-list")),
-          rows: of(q('ul[aria-label="Findings"]')),
-          detail: of(q(".dash-findings .ui-split-detail")),
-          body: of(q(".dash-finding-body")),
-          main: of(q("main.dash-content")),
+          pane: of(q(".dash-findings .ui-split-list-viewport")),
+          rows: of(q(".dash-findings-rows-viewport")),
+          detail: of(q(".dash-findings .ui-split-detail-viewport")),
+          body: of(q(".dash-finding-body-viewport")),
+          main: of(q(".dash-content-viewport")),
         };
       });
     const b = await bars();
     for (const [name, el] of [["the list pane", b.pane], ["the rows", b.rows]] as const) {
-      expect(el, `${name}: no scrollbar drawn, none takes room`).toEqual({ width: "none", webkit: "none", side: 0, bottom: 0 });
+      expect(el, `${name}: no scrollbar drawn, none takes room`).toEqual({ width: "none", webkit: "none", side: 0, bottom: 0, drawn: 0 });
     }
-    // only the list: the detail pane, its body and the page keep their scrollbars
+    // only the list: the detail pane, its body and the content area draw their bars (taking no room)
     for (const [name, el] of [["the detail pane", b.detail], ["the detail's body", b.body], ["the content area", b.main]] as const) {
-      expect(el.width, `${name} keeps its scrollbar`).not.toBe("none");
-      expect(el.webkit, `${name} keeps its scrollbar`).not.toBe("none");
+      expect(el.drawn, `${name} keeps its scrollbar`).toBe(1);
+      expect(el.side, `${name}: its bar takes no room`).toBe(0);
     }
 
     // still scrolled by the wheel and the keys, with the rows still tab stops
-    const top = () => list(page).evaluate((el) => el.scrollTop);
-    const box = (await list(page).boundingBox())!;
+    const top = () => rowsBox(page).evaluate((el) => el.scrollTop);
+    const box = (await rowsBox(page).boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, 400);
     await expect.poll(top).toBeGreaterThan(100);
@@ -354,22 +369,21 @@ test.describe("on the fixed frame (1366×768)", () => {
 });
 
 for (const viewport of [{ width: 1100, height: 800 }, { width: 1440, height: 700 }]) {
-  test.describe(`two panes on the window-scrolling frame (${viewport.width}×${viewport.height})`, () => {
+  test.describe(`two panes on the page-scrolling frame (${viewport.width}×${viewport.height})`, () => {
     test.use({ viewport });
 
     test("the list pane sticks, one screen tall, and its rows scroll on their own", async ({ page }) => {
       await go(page, "/findings");
       await expect(rows(page)).toHaveCount(PER_PAGE);
-      const state = () =>
-        page.evaluate(() => {
-          const ul = document.querySelector<HTMLElement>('ul[aria-label="Findings"]')!;
-          return { list: ul.scrollTop, listRange: ul.scrollHeight - ul.clientHeight, win: scrollY };
-        });
+      const state = async () => {
+        const rows = await rowsBox(page).evaluate((el) => ({ list: el.scrollTop, listRange: el.scrollHeight - el.clientHeight }));
+        return { ...rows, win: (await pageScroll(page)).top }; // `win`: the page's scroller (the window never scrolls)
+      };
       expect((await state()).listRange, "ten rows do not fit a screen: the rows must scroll").toBeGreaterThan(100);
 
-      // the wheel over the rows scrolls them, not the window
+      // the wheel over the rows scrolls them, not the page
       const win = (await state()).win;
-      const box = (await list(page).boundingBox())!;
+      const box = (await rowsBox(page).boundingBox())!;
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.wheel(0, 200);
       await expect.poll(async () => (await state()).list).toBeGreaterThan(100);
@@ -382,18 +396,19 @@ for (const viewport of [{ width: 1100, height: 800 }, { width: 1440, height: 700
       await page.keyboard.press("End");
       await expect.poll(async () => (await state()).list).toBeGreaterThan(100);
 
-      // a detail taller than the screen: the window scrolls it while the list pane stays at the top
-      // of the window, the pager in reach. No sample finding is that tall, so the pane is made so.
+      // a detail taller than the screen: the page scrolls it while the list pane stays at the top
+      // of the screen, the pager in reach. No sample finding is that tall, so the pane is made so.
       await page.locator(".dash-findings .ui-split-detail").evaluate((el) => (el.style.minHeight = "2000px"));
       // past where the pane would scroll off (its own top less the 16px gutter), not to the end,
       // where the footnote under the split takes the pane up with it
-      await page.evaluate(() => {
-        const top = document.querySelector(".dash-findings .ui-split-list")!.getBoundingClientRect().top + scrollY;
-        scrollTo(0, top - 16 + 50);
-      });
-      await expect.poll(async () => (await state()).win).toBeGreaterThan(win);
+      const paneTop = await page.evaluate(
+        (pageSel) => document.querySelector(".dash-findings .ui-split-list")!.getBoundingClientRect().top + document.querySelector(pageSel)!.scrollTop,
+        PAGE_SCROLLER,
+      );
+      await scrollPageTo(page, paneTop - 16 + 50);
+      await expect.poll(async () => (await state()).win).toBeGreaterThan(win + 40);
       const pane = (await page.locator(".dash-findings .ui-split-list").boundingBox())!;
-      expect(pane.y, "the list pane sticks to the top of the window").toBeGreaterThanOrEqual(0);
+      expect(pane.y, "the list pane sticks to the top of the screen").toBeGreaterThanOrEqual(0);
       expect(pane.y + pane.height).toBeLessThanOrEqual(viewport.height);
       const pagerBox = (await pager(page).boundingBox())!;
       expect(pagerBox.y + pagerBox.height, "the pager stays in reach").toBeLessThanOrEqual(viewport.height);
@@ -486,6 +501,6 @@ test.describe("on a phone (390×844)", () => {
     const evidence = detail(page).getByRole("region", { name: "Evidence" });
     await expect(evidence).toHaveAttribute("tabindex", "0");
     expect(await evidence.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-    expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth)).toBe(0); // the page itself does not
+    expect((await sideways(page)).page).toBe(0); // the page itself does not
   });
 });

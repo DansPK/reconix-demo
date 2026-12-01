@@ -17,8 +17,8 @@
 /* ---- Code blocks: the Copy button sits in the corner, always reachable and at full strength
    (never hover-only or faded: keyboard and touch readers, and its label must read at 4.5:1).
    Long lines stay inside the block on a phone: the block scrolls (a tab stop while it does, see
-   components/ui/scroll-region.tsx), the page never does ---- */
-.docs-code pre { max-width: 100%; }
+   components/ui/scroll-area.tsx), the page never does ---- */
+.docs-code > .ui-scroll { max-width: 100%; }
 
 /* ---- Two-column tables (DocTable): below sm the key sits above its meaning, each row a block,
    so a long message or key never squeezes the other column ---- */
@@ -30,8 +30,7 @@
 }
 
 /* ---- The sidebar and "On this page": each list scrolls inside its sticky column on desktop (the
-   search stays put) ---- */
-.docs-sidebar nav, .docs-toc { scrollbar-width: thin; }
+   search stays put), each a ScrollArea (docs-sidebar.tsx, docs-toc.tsx) ---- */
 
 /* ---- Page entrance ---- */
 .docs-sidebar { animation: dash-view-rise 0.32s var(--ease-out-expo) both; }

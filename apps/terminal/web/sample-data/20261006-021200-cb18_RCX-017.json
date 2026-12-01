@@ -111,7 +111,8 @@
       ".git",
       "node_modules",
       "vendor",
-      "secrets"
+      "secrets",
+      "tests"
     ],
     "allowed_ports": [],
     "time_limit_minutes": 0,
@@ -256,7 +257,9 @@
       "validation_proof": [],
       "source_claims": [
         "trivy: Deployment account has cluster-wide rights"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -264,7 +267,7 @@
       "title": "Registry password committed in pipeline file",
       "path": "ci/release.yml",
       "validation": "CONFIRMED",
-      "description": "The image registry password is written in the pipeline file.",
+      "description": "The pipeline file holds the image registry password in plain text.",
       "affected_url": "git@git.lumina.com:platform/deploy.git · ci/release.yml:22",
       "impact": "Anyone with repository access could push images.",
       "remediation": "Move it to the pipeline's secret store and rotate it.",
@@ -308,7 +311,9 @@
       "validation_proof": [],
       "source_claims": [
         "gitleaks: Registry password committed in pipeline file"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "003",
@@ -360,7 +365,9 @@
       "validation_proof": [],
       "source_claims": [
         "trivy: Images deployed by a movable tag"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "004",
@@ -412,7 +419,9 @@
       "validation_proof": [],
       "source_claims": [
         "trivy: Backup bucket listing is public"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -464,7 +473,9 @@
       "validation_proof": [],
       "source_claims": [
         "grype: Base image a release behind"
-      ]
+      ],
+      "ai_review": "AI: unsure — matched on a version only",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

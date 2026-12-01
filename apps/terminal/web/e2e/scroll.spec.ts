@@ -1,6 +1,8 @@
 /* Scrolling and the responsive frame (docs/WEB_REDESIGN_V2_PLAN.md §6). The dashboard scrolls
    natively at every size: on the fixed desktop frame (≥1280×760) its content area is the one
-   scroller, elsewhere the window is. Real wheel, keyboard and touch input move it; nothing
+   scroller, elsewhere the page is. The window itself never scrolls: each scroller is the viewport
+   of a scroll area (support.ts PAGE_SCROLLER, CONTENT_SCROLLER), so every check reads and moves
+   that viewport and asserts it really moved. Real wheel, keyboard and touch input move it; nothing
    overflows sideways or hangs out of reach; and the docs scroll the same way. The wheel tests
    run with motion on, because the old bug (Lenis taking the wheel on the dashboard) only existed
    with motion on. The assistant's own scroller is e2e/scroll-assistant.spec.ts (run on its own:
@@ -12,7 +14,7 @@ import { type CDPSession, type Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 
-import { frames, sideways, signIn, sizeLabel as label } from "./support";
+import { CONTENT_SCROLLER, frames, OPEN_VIEW, PAGE_SCROLLER, pageScroll, scrollPageTo, sideways, signIn, sizeLabel as label } from "./support";
 
 const SIZES = [
   { width: 1920, height: 1080 },
@@ -48,17 +50,36 @@ test.use({ reducedMotion: "no-preference" });
 const KNOWN_OVERHANG = new Set<string>([]);
 const KNOWN_SIDEWAYS = new Set<string>([]);
 
-type Scroll = { kind: "content" | "window"; top: number; range: number };
+type Scroll = { kind: "content" | "page"; top: number; range: number };
 
-/** Whatever scrolls the open view: the content area (<main>) on the fixed frame, else the window. */
+/** Whatever scrolls the open view: the content area's viewport on the fixed frame (it scrolls
+    there only), else the page's scroller. */
 function scrollState(page: Page): Promise<Scroll> {
-  return page.evaluate(() => {
-    const main = document.querySelector("main")!;
-    const y = getComputedStyle(main).overflowY;
-    if (y === "auto" || y === "scroll") return { kind: "content", top: main.scrollTop, range: main.scrollHeight - main.clientHeight };
-    const root = document.scrollingElement!;
-    return { kind: "window", top: root.scrollTop, range: root.scrollHeight - root.clientHeight };
-  });
+  return page.evaluate(
+    ([contentSel, pageSel]) => {
+      const content = document.querySelector(contentSel)!;
+      const y = getComputedStyle(content).overflowY;
+      if (y === "auto" || y === "scroll") return { kind: "content" as const, top: content.scrollTop, range: content.scrollHeight - content.clientHeight };
+      const root = document.querySelector(pageSel)!;
+      return { kind: "page" as const, top: root.scrollTop, range: root.scrollHeight - root.clientHeight };
+    },
+    [CONTENT_SCROLLER, PAGE_SCROLLER] as const,
+  );
+}
+
+/** Scroll whatever scrolls the open view to its end, at once; returns where it ended. */
+async function scrollToEnd(page: Page) {
+  await page.evaluate(
+    ([contentSel, pageSel]) => {
+      for (const sel of [contentSel, pageSel]) {
+        const el = document.querySelector(sel)!;
+        el.scrollTo({ top: el.scrollHeight, behavior: "instant" });
+      }
+    },
+    [CONTENT_SCROLLER, PAGE_SCROLLER] as const,
+  );
+  await frames(page, 3); // layout and the scroll position have settled
+  return scrollState(page);
 }
 
 /** Wait until the open view stops changing size (the intro animates cards in). */
@@ -76,7 +97,7 @@ async function settled(page: Page) {
 
 async function open(page: Page, view: View) {
   await page.goto(view.path);
-  await expect(page.locator("main > :not([hidden])").first()).toBeVisible();
+  await expect(page.locator(OPEN_VIEW).first()).toBeVisible();
   await settled(page);
 }
 
@@ -102,21 +123,17 @@ async function wheelToEnd(page: Page, x: number, y: number, timeout = 15_000) {
     (≤ 0: everything is reachable). Things inside an inner box that scrolls or clips are that
     box's business and are skipped, and so are decorations (aria-hidden, the globe's canvas). */
 async function overhang(page: Page) {
-  await page.evaluate(() => {
+  await scrollToEnd(page);
+  return page.evaluate(([contentSel, viewSel]) => {
     const main = document.querySelector("main")!;
-    main.scrollTop = main.scrollHeight;
-    window.scrollTo(0, document.scrollingElement!.scrollHeight);
-  });
-  await frames(page, 3); // layout and the scroll position have settled
-  return page.evaluate(() => {
-    const main = document.querySelector("main")!;
+    const scroller = document.querySelector(contentSel)!; // the content area's own scroller: not an inner box
     const frame = main.closest<HTMLElement>(".dash-frame")!;
     const fr = frame.getBoundingClientRect();
     const floor = Math.min(main.getBoundingClientRect().bottom, fr.bottom - parseFloat(getComputedStyle(frame).borderBottomWidth), innerHeight);
-    const view = main.querySelector(":scope > :not([hidden])");
+    const view = document.querySelector(viewSel);
     let worst = { by: -Infinity, what: "" };
     const inInnerBox = (el: Element) => {
-      for (let p = el.parentElement; p && p !== main; p = p.parentElement) {
+      for (let p = el.parentElement; p && p !== scroller; p = p.parentElement) {
         if (getComputedStyle(p).overflowY !== "visible") return true;
       }
       return false;
@@ -133,13 +150,13 @@ async function overhang(page: Page) {
       if (r.bottom - floor > worst.by) worst = { by: Math.round(r.bottom - floor), what: `${el.tagName}.${el.classList[0] ?? ""} "${el.textContent!.trim().slice(0, 40)}"` };
     }
     return worst;
-  });
+  }, [CONTENT_SCROLLER, OPEN_VIEW] as const);
 }
 
 /** Sidebar links that can't be brought fully on screen (scrolled into view as far as the page
     and the rail allow), or that the frame or the rail cuts off. */
 function unreachableRail(page: Page) {
-  return page.evaluate(() => {
+  return page.evaluate((pageSel) => {
     const rail = document.querySelector("aside")!;
     const missed: string[] = [];
     for (const el of Array.from(rail.querySelectorAll<HTMLElement>("a[href], button"))) {
@@ -153,9 +170,9 @@ function unreachableRail(page: Page) {
       const railClips = getComputedStyle(rail).overflowX !== "visible";
       if (!onScreen || !inside(frame) || (railClips && !inside(box))) missed.push(el.getAttribute("aria-label") ?? el.textContent!.trim());
     }
-    window.scrollTo({ top: 0, behavior: "instant" });
+    document.querySelector(pageSel)!.scrollTo({ top: 0, behavior: "instant" });
     return missed;
-  });
+  }, PAGE_SCROLLER);
 }
 
 /** A one-finger swipe upwards (content moves up), as touch events. */
@@ -181,8 +198,10 @@ for (const size of [SIZES[0], SIZES[2]]) {
         const start = await scrollState(page);
         expect(start.kind).toBe("content"); // the fixed frame: the content area scrolls, not the page
         if (view !== VIEWS[0]) expect(start.range).toBeGreaterThan(200); // its twelve findings don't fit
-        await wheelToEnd(page, size.width * 0.6, size.height * 0.6);
-        expect(await page.evaluate(() => scrollY)).toBe(0);
+        const end = await wheelToEnd(page, size.width * 0.6, size.height * 0.6);
+        expect(end.top, "the wheel moved the content area").toBeGreaterThanOrEqual(end.range - 1);
+        if (view !== VIEWS[0]) expect(end.top).toBeGreaterThan(200);
+        expect((await pageScroll(page)).top, "the page's scroller stays put").toBe(0);
       });
     }
   });
@@ -200,7 +219,7 @@ for (const size of SIZES) {
       for (const view of VIEWS) {
         await open(page, view);
         const s = await scrollState(page);
-        expect(s.kind, `${view.name} scrolls the ${fixedFrame(size) ? "content area" : "window"}`).toBe(fixedFrame(size) ? "content" : "window");
+        expect(s.kind, `${view.name} scrolls the ${fixedFrame(size) ? "content area" : "page"}`).toBe(fixedFrame(size) ? "content" : "page");
         const key = `${label(size)} ${view.name}`;
         const low = await overhang(page);
         if (KNOWN_OVERHANG.has(key)) expect(low.by, `${key} reaches its bottom now: remove this entry from KNOWN_OVERHANG`).toBeGreaterThanOrEqual(1);
@@ -212,9 +231,10 @@ for (const size of SIZES) {
         else expect(wide.content, `${view.name}: content is cut off at the side`).toBe(0);
       }
       expect(await unreachableRail(page), "sidebar links out of reach").toEqual([]);
-      // the page itself never hides its overflow to "fix" scrolling
-      const hidden = await page.evaluate(() => [document.documentElement, document.body].map((el) => getComputedStyle(el).overflowY));
-      expect(hidden).not.toContain("hidden");
+      // the window never scrolls (html and body hide their overflow, styles/scrollbars.css): the
+      // page's scroller does, and it is never hidden to "fix" scrolling
+      expect(await page.locator(PAGE_SCROLLER).evaluate((el) => getComputedStyle(el).overflowY)).toBe("scroll");
+      expect(await page.evaluate(() => document.scrollingElement!.scrollTop), "the window itself scrolled").toBe(0);
 
       // the assistant: the composer is on screen without scrolling the page
       await page.goto("/assistant");
@@ -225,15 +245,19 @@ for (const size of SIZES) {
       expect(b.y + b.height, "the composer is below the fold").toBeLessThanOrEqual(size.height);
       expect((await sideways(page)).page).toBe(0);
 
-      // a docs page: the window scrolls to its foot and nothing hangs out sideways
+      // a docs page: its scroller (the content area on the fixed frame, else the page) scrolls to
+      // its foot and nothing hangs out sideways
       await page.goto("/docs/commands#add-on"); // the longest group page, opened at a part
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator("h2#add-on")).toBeInViewport();
-      await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight));
+      const docs = await scrollState(page);
+      expect(docs.kind).toBe(fixedFrame(size) ? "content" : "page");
+      expect(docs.range, "the docs page is longer than a screen").toBeGreaterThan(200);
       await expect
-        .poll(() => page.evaluate(() => Math.round(document.scrollingElement!.scrollHeight - scrollY - innerHeight)), { message: "the docs page reaches its foot" })
+        .poll(async () => { const s = await scrollToEnd(page); return Math.round(s.range - s.top); }, { message: "the docs page reaches its foot" })
         .toBeLessThanOrEqual(1);
-      expect(await page.evaluate(() => document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth), "the docs page scrolls sideways").toBeLessThanOrEqual(0);
+      expect((await scrollState(page)).top, "the docs page moved").toBeGreaterThan(200);
+      expect((await sideways(page)).page, "the docs page scrolls sideways").toBeLessThanOrEqual(0);
     });
   });
 
@@ -244,8 +268,9 @@ for (const size of SIZES) {
       await signIn(page);
       await open(page, LONG_REPORT);
       const end = await wheelToEnd(page, size.width * 0.6, size.height * 0.7);
-      expect(end.kind).toBe(fixedFrame(size) ? "content" : "window");
+      expect(end.kind).toBe(fixedFrame(size) ? "content" : "page");
       expect(end.range).toBeGreaterThan(0);
+      expect(end.top, "the wheel moved it").toBeGreaterThan(0);
     });
   });
 }
@@ -293,7 +318,10 @@ test.describe("on a tablet (1024×768) the page scrolls", () => {
   test("and the sidebar stays in reach at the bottom of a long view", async ({ page }) => {
     await signIn(page);
     await open(page, VIEWS[1]);
-    await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight));
+    const { range } = await pageScroll(page);
+    expect(range, "the Findings view is longer than the tablet's screen").toBeGreaterThan(200);
+    await scrollPageTo(page, range);
+    await expect.poll(async () => (await pageScroll(page)).top, { message: "the page's scroller reached its end" }).toBeGreaterThanOrEqual(range - 1);
     const overview = page.locator('nav[aria-label="Views"] button[aria-label="Overview"]');
     const box = await overview.boundingBox();
     expect(box && box.y >= 0 && box.y + box.height <= 768).toBe(true);
@@ -313,10 +341,10 @@ test.describe("the docs", () => {
     await page.mouse.move(900, 500);
     await page.mouse.wheel(0, 600);
     // the fixed frame: the content area scrolls, never the page
-    await expect.poll(() => page.locator(".dash-content").evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect.poll(() => page.locator(CONTENT_SCROLLER).evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+    expect((await pageScroll(page)).top).toBe(0);
 
-    await page.locator(".dash-content").evaluate((el) => el.scrollTo(0, 0));
+    await page.locator(CONTENT_SCROLLER).evaluate((el) => el.scrollTo(0, 0));
     // "On this page" lists the group's pages: one further down the same page
     const target = page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Installation", exact: true });
     const hash = (await target.getAttribute("href"))!;

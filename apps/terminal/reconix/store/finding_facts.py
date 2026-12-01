@@ -4,9 +4,9 @@ Only explicitly authored evidence earns verification. A scanner claim, dependenc
 fingerprint or source-code pattern never establishes runtime exploitability.
 """
 
-from typing import List
+from typing import List, Optional
 
-from ..models import Finding
+from ..models import Finding, triage
 
 # These fixture records contain direct response/handshake comparisons, not just tool claims.
 _VERIFIED = {
@@ -72,3 +72,32 @@ def classify_fixtures(template: str, findings: List[Finding], target: str = "") 
                 "status": "UNVERIFIED", "reason": finding.validation_reason,
                 "proof_lines": [], "legacy": False,
             }
+        _label(template, finding)
+
+
+def _triage_reason(finding: Finding) -> Optional[str]:
+    """The fabricated AI triage reason code for a fixture (models/triage.py REASON_LABELS)."""
+    if finding.finding_category == "CONFIRMED_VULNERABILITY":
+        return "REAL"
+    if finding.category == "Dependency" or "version" in finding.title.lower():
+        return "VERSION_ONLY"
+    if finding.validation == "INCONCLUSIVE" or finding.verification_status == "INCONCLUSIVE":
+        return "NEEDS_HUMAN"
+    return None
+
+
+def _label(template: str, finding: Finding) -> None:
+    """The AI's triage opinion and the scanner's own rating, as the Core API would send them:
+    labels only, never a change to category, severity, status or counts. A fixture may seed
+    its own values (web_url 004's scanner rated the injection HIGH before it was proven)."""
+    finding.scanner_severity = finding.scanner_severity or finding.severity
+    if finding.ai_review:
+        return
+    reason = _triage_reason(finding)
+    if template == "source":
+        verdict = ("CONFIRMED" if reason == "REAL" else
+                   "UNVERIFIED" if reason else "LIKELY_TRUE_POSITIVE")
+        finding.ai_review = triage.code_review(verdict, reason)
+    else:
+        finding.ai_review = triage.live_review(
+            {"reason": reason, "suggested_category": finding.finding_category})

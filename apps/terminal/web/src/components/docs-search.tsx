@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { DocsSearchEntry } from "@/lib/docs-search-index";
 import { revealTop } from "@/lib/scroll";
 import { cleanSearchQuery, MAX_SEARCH_QUERY } from "@/lib/search";
@@ -126,32 +127,31 @@ export function DocsSearch({ index }: { index: DocsSearchEntry[] }) {
         className="h-10 w-full rounded-[10px] border border-border bg-card pl-3 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
       <Search className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-      <ul
-        id={listId}
-        role="listbox"
-        aria-label="Search results"
-        hidden={!shown}
-        className="docs-search-list absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-80 overflow-y-auto rounded-xl border border-border bg-card p-1 shadow-lg"
+      <ScrollArea
+        hostProps={{ hidden: !shown }}
+        className="docs-search-list absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-80 rounded-xl border border-border bg-card p-1 shadow-lg"
       >
-        {/* each option is itself the thing to click (no control inside it: the box keeps the
-            keyboard, aria-activedescendant names the active one); the active one's fill is 5 %
-            of the primary, light enough for its muted line to read at 4.5:1 (6 % gave 4.49:1) */}
-        {hits.map((h, i) => (
-          <li
-            key={h.anchor}
-            id={`${listId}-${i}`}
-            role="option"
-            aria-selected={i === current}
-            onMouseEnter={() => setActive(i)}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => go(h.anchor)}
-            className={cn("flex cursor-pointer flex-col gap-0.5 rounded-md px-2.5 py-1.5 text-left", i === current && "bg-primary/5")}
-          >
-            <span className="text-sm text-foreground">{h.entry.title}</span>
-            <span className="truncate text-[11px] text-muted-foreground">{h.heading ?? h.entry.description}</span>
-          </li>
-        ))}
-      </ul>
+        <ul id={listId} role="listbox" aria-label="Search results">
+          {/* each option is itself the thing to click (no control inside it: the box keeps the
+              keyboard, aria-activedescendant names the active one); the active one's fill is 5 %
+              of the primary, light enough for its muted line to read at 4.5:1 (6 % gave 4.49:1) */}
+          {hits.map((h, i) => (
+            <li
+              key={h.anchor}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === current}
+              onMouseEnter={() => setActive(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => go(h.anchor)}
+              className={cn("flex cursor-pointer flex-col gap-0.5 rounded-md px-2.5 py-1.5 text-left", i === current && "bg-primary/5")}
+            >
+              <span className="text-sm text-foreground">{h.entry.title}</span>
+              <span className="truncate text-[11px] text-muted-foreground">{h.heading ?? h.entry.description}</span>
+            </li>
+          ))}
+        </ul>
+      </ScrollArea>
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 import { MOTION } from "../src/components/assistant/motion";
-import { clickMoving, counted, newest, sample as savedRuns, signIn } from "./support";
+import { clickMoving, CONTENT_SCROLLER, counted, newest, sample as savedRuns, signIn } from "./support";
 
 /** When a MOTION tween ends, in ms from its timeline's start (a staggered one: its last piece). */
 const ends = (t: { at: number; duration: number; stagger?: number }, pieces = 1) => Math.round((t.at + t.duration + (t.stagger ?? 0) * (pieces - 1)) * 1000);
@@ -355,8 +355,8 @@ test("open and close keep the address (run and filters), the scroll position and
   await page.goto("/findings?sev=HIGH,MEDIUM,LOW");
   await expect(page.getByRole("heading", { name: "Findings", level: 1 })).toBeVisible();
   await page.evaluate(() => ((window as unknown as { kept: number }).kept = 8));
-  const content = page.locator(".dash-content");
-  const rows = page.locator("ul.dash-findings-rows");
+  const content = page.locator(CONTENT_SCROLLER); // the content area's scroller (its viewport)
+  const rows = page.locator(".dash-findings-rows-viewport"); // the rows' scroller
   await rows.evaluate((el) => el.scrollTo({ top: 240, behavior: "instant" }));
   const before = await rows.evaluate((el) => el.scrollTop);
   expect(before).toBeGreaterThan(0); // ten rows are taller than the pane at 1440×900

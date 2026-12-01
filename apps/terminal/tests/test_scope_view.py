@@ -18,7 +18,8 @@ CASES = [
      "143, 161, 389, 443, 445, 993, 995, 1433, 1521, 2049, 3000, 3306, 3389, "
      "5432, 5900, 6379, 8000, 8080, 8443, 9200 and 27017, using TCP connect", []),
     ("review github.com/acme/app", "Reconix will review github.com/acme/app as source code.",
-     "Only read the files; nothing is run", [".git", "node_modules", "vendor", "secrets"]),
+     "Only read the files; nothing is run",
+     [".git", "node_modules", "vendor", "secrets", "Tests (test folders and test files)"]),
 ]
 
 

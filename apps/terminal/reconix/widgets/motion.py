@@ -10,7 +10,6 @@ when Textual's animation level is "none" (`TEXTUAL_ANIMATIONS=none`), or when
     TypeLine      a line of text that types itself in
     pulse_color   a breathing colour for the "you are here" dot in the flow progress line
     spin_glyph    a rotating glyph for a busy status in the session bar
-    fade_in       a widget fades in (a screen body, a preview panel)
 """
 
 import math
@@ -22,7 +21,6 @@ from rich.color import Color
 from rich.color_triplet import ColorTriplet
 from rich.text import Text
 from textual.app import App
-from textual.widget import Widget
 from textual.widgets import Static
 
 from .. import theme
@@ -66,14 +64,6 @@ def spin_glyph(now: Optional[float] = None, fps: float = 3.0) -> str:
     """The frame of a small rotating glyph for a busy status."""
     now = time.monotonic() if now is None else now
     return SPIN_FRAMES[int(now * fps) % len(SPIN_FRAMES)]
-
-
-def fade_in(widget: Widget, duration: float = 0.5) -> None:
-    """Fade `widget` in from transparent (skipped, and left opaque, without motion)."""
-    if not motion_on(widget.app):
-        return
-    widget.styles.opacity = 0.0
-    widget.styles.animate("opacity", value=1.0, duration=duration, easing="out_cubic")
 
 
 # --- the logo ----------------------------------------------------------------------------------

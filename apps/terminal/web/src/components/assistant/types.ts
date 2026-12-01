@@ -24,4 +24,7 @@ export interface AssistantInfo {
   retentionDays: number; // how long a conversation is kept without use (0: until deleted)
   /** The model that answers next (lib/assistant/models/resolve.ts); the model picker updates it. */
   model: ModelSummary;
+  /** True until the model's part of the page has arrived (`model` is the placeholder, "Checking
+   *  the AI model…"): asking waits, but no warning shows yet. */
+  modelPending?: boolean;
 }

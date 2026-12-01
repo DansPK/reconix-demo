@@ -116,7 +116,7 @@ class FindingsListScreen(ReconixScreen):
             table.add_column(name, width=width)
         for f, d, title in zip(rows, display, titles):
             table.add_row(
-                Text(d.fid, style=theme.KEY), severity_text(d), title,
+                Text(d.fid, style=theme.KEY), severity_text(d, compact=True), title,
                 triage_text(d), validation_text(d), Text(d.path, style=theme.MUTED),
                 Text(d.tool, style=theme.TEAL), reference_text(d), key=f.fid,
             )
@@ -182,7 +182,7 @@ class FindingsListScreen(ReconixScreen):
             return max([len(header)] + [cell_len(v) for v in values]) + pad
 
         fixed = (column("ID", [d.fid for d in display])
-                 + column("SEVERITY", [severity_text(d).plain for d in display])
+                 + column("SEVERITY", [severity_text(d, compact=True).plain for d in display])
                  + column("STATUS", [triage_text(d).plain for d in display])
                  + column("VALIDATION", [validation_text(d).plain for d in display]))
         rest = (column("PATH / COMPONENT", [d.path for d in display])

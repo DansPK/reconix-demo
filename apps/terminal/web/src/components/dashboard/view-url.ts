@@ -130,7 +130,9 @@ export function setRenderedRun(run: string | null): void {
 /** Open `view` at its clean path (`/findings/<id>`, `/reports/<id>`, `/assessments/<id>`, …).
  *  Every view is already mounted with its data (loaded in the background), so a switch that keeps
  *  the run the page was rendered for happens in place (history state, synced with usePathname):
- *  nothing reloads. Only a switch to another run's data goes through Next.js SSR navigation. */
+ *  nothing reloads. Only a switch to another run's data goes through Next.js SSR navigation, and
+ *  so does Reports with no run picked: `/reports` opens the first assessment's report, which the
+ *  server picks (dashboard-sections.tsx ReportsPart), as a reload of that address would. */
 export function showView(view: View, filters?: ViewParams): void {
   const from = resolveView(window.location.pathname, new URLSearchParams(window.location.search).get("view"));
   const params = new URLSearchParams(viewSearch(window.location.search, view, filters, window.location.pathname));
@@ -142,7 +144,8 @@ export function showView(view: View, filters?: ViewParams): void {
   const base = viewPath(view, runId);
   const query = params.toString();
   const href = query ? `${base}?${query}` : base;
-  const sameData = renderedRun !== undefined && (view === "knowledge" || (runId ?? null) === renderedRun);
+  const firstReport = view === "reports" && !runId; // the server redirects to one assessment's report
+  const sameData = renderedRun !== undefined && !firstReport && (view === "knowledge" || (runId ?? null) === renderedRun);
   if (from !== view && !sameData && navigatorFn) {
     navigatorFn(href, "push");
     return;

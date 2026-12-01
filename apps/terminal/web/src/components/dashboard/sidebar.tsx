@@ -9,6 +9,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { viewPath, type View } from "@/components/dashboard/view-name";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { PHONE } from "@/components/ui/scroll-options";
 import { DOCS } from "@/lib/docs-nav";
 
 type NavItem = { icon: LucideIcon; label: string; view: View };
@@ -44,7 +46,9 @@ export function Sidebar({
   currentRunId?: string | null;
 }) {
   return (
-    <aside className="dash-sidebar flex items-center border-border">
+    // a strip that scrolls sideways (no bar drawn) only on a phone; elsewhere a plain rail, which
+    // must never clip its tooltips (styles/frame.css)
+    <ScrollArea as="aside" className="dash-sidebar border-border" viewportClassName="dash-sidebar-viewport" media={PHONE} axis="x" hideScrollbars>
       <nav aria-label="Views" className="flex flex-1 flex-col items-center gap-2 py-3">
         {VIEWS.map((item) => {
           const Icon = item.icon;
@@ -118,6 +122,6 @@ export function Sidebar({
           );
         })}
       </div>
-    </aside>
+    </ScrollArea>
   );
 }

@@ -1,6 +1,7 @@
 /* The report totals derived from a saved assessment. Keep the category and severity populations
    in one place so JSON, HTML and DOCX exports agree. */
 import { type Finding, type FindingSeverity, isFindingSeverity, isSeverity, SEVERITIES } from "@/lib/data/schema";
+import { scannerRating } from "@/lib/data/triage";
 
 export const CATEGORY_ORDER = [
   "CONFIRMED_VULNERABILITY",
@@ -35,20 +36,36 @@ export function isClassifiedFinding(finding: Pick<Finding, "finding_category">):
   return Boolean(category && CATEGORY_ORDER.includes(category as FindingCategory));
 }
 
+/** A category as the API names it; a missing or unknown one is insufficient evidence. */
+export function categoryOf(raw: string | null | undefined): FindingCategory {
+  const category = raw?.trim().toUpperCase();
+  return CATEGORY_ORDER.includes(category as FindingCategory)
+    ? (category as FindingCategory)
+    : "INSUFFICIENT_EVIDENCE";
+}
+
 /** Old snapshots have no validated category. Count them as insufficient evidence, never as a
     confirmed vulnerability. An analyst's false-positive status takes precedence. */
 export function findingCategory(finding: Pick<Finding, "finding_category" | "status">): FindingCategory {
   if (finding.status === "false-positive" || finding.finding_category?.trim().toUpperCase() === "FALSE_POSITIVE") {
     return "FALSE_POSITIVE";
   }
-  const category = finding.finding_category?.trim().toUpperCase();
-  return CATEGORY_ORDER.includes(category as FindingCategory)
-    ? (category as FindingCategory)
-    : "INSUFFICIENT_EVIDENCE";
+  return categoryOf(finding.finding_category);
 }
 
 export function isRatedSecurityCategory(category: FindingCategory): boolean {
   return RATED_SECURITY_CATEGORIES.has(category);
+}
+
+/** Where one finding counts in every view's severity totals: the report's rule, the same as
+    the Core API's (services/api/src/reconix_api/services/finding_totals.py severity_bucket).
+    A rated security finding (confirmed or potential vulnerability, misconfiguration) counts
+    at its validated severity, UNKNOWN when it has none; every other finding (hardening,
+    informational, insufficient evidence, false positive), and a rated one checked NONE,
+    counts under NONE. */
+export function severityBucket(category: string | null | undefined, severity: FindingSeverity): FindingSeverity {
+  if (!RATED_SECURITY_CATEGORIES.has(categoryOf(category)) || severity === "NONE") return "NONE";
+  return isSeverity(severity) ? severity : "UNKNOWN";
 }
 
 /** Validated severity for report summaries and tables. Unclassified historical rows have no
@@ -62,6 +79,19 @@ export function severityForReport(
     return isFindingSeverity(validated) ? validated : "UNKNOWN";
   }
   return isFindingSeverity(finding.severity) ? finding.severity : "UNKNOWN";
+}
+
+/** The label rows a finding card adds under its facts: the scanner's own rating (only when the
+    proven severity is UNKNOWN) and the AI's triage opinion. Labels only — every total and the
+    severity the card shows still come from severityForReport. */
+export function triageLabelRows(
+  finding: Pick<Finding, "finding_category" | "severity" | "validated_severity_status" | "ai_review" | "scanner_severity">,
+): [string, string][] {
+  const rows: [string, string][] = [];
+  const rating = scannerRating(severityForReport(finding), finding.scanner_severity ?? "");
+  if (rating) rows.push(["Scanner rating", rating]);
+  if (finding.ai_review) rows.push(["AI review (label only)", finding.ai_review]);
+  return rows;
 }
 
 export function isRatedSecurityFinding(

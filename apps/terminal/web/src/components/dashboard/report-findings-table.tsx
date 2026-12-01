@@ -1,12 +1,15 @@
-/* Wide Findings table at the bottom of the Report page: ID (links into Findings), Severity,
-   Finding title, Review badge, Tool, Weakness (CWE), and CVSS Rating. */
+/* Wide Findings table at the bottom of the Report page: ID (links into Findings), Severity (with
+   the scanner's rating under an UNKNOWN one), Finding title (with the AI's triage label), Review
+   badge, Tool, Weakness (CWE), and CVSS Rating. */
 import { DashCard } from "@/components/dashboard/dash-card";
 import type { ListedFinding } from "@/components/dashboard/derive";
 import { plural } from "@/components/dashboard/derive-shared";
+import { AiReview, ScannerRating } from "@/components/dashboard/triage-labels";
 import { ViewLink } from "@/components/dashboard/view-link";
 import { SeverityBadge, StatusBadge } from "@/components/ui/status-badge";
 import { DOCS } from "@/lib/docs-nav";
 import { FINDING_REVIEW } from "@/lib/status";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export function reviewMeaning(f: ListedFinding) {
   if (f.confirmed) return FINDING_REVIEW.confirmed;
@@ -17,7 +20,7 @@ export function reviewMeaning(f: ListedFinding) {
 export function ReportFindingsTable({ findings }: { findings: ListedFinding[] }) {
   return (
     <DashCard id="report-findings-table" title="Findings" docsHref={DOCS.findings} meta={plural(findings.length, "finding")} className="is-wide">
-      <div className="dash-table-scroll">
+      <ScrollArea axis="x" className="dash-table-scroll" viewportClassName="dash-table-scroll-viewport">
         <table aria-label="Assessment findings" className="dash-table">
           <thead>
             <tr>
@@ -41,9 +44,12 @@ export function ReportFindingsTable({ findings }: { findings: ListedFinding[] })
                   </ViewLink>
                 </th>
                 <td className="whitespace-nowrap">
-                  <SeverityBadge level={f.severity} />
+                  <SeverityBadge level={f.severity} /> <ScannerRating finding={f} compact />
                 </td>
-                <td className="text-foreground">{f.title}</td>
+                <td className="text-foreground">
+                  {f.title}
+                  <AiReview finding={f} className="block text-[11px]" />
+                </td>
                 <td className="whitespace-nowrap">
                   <StatusBadge meaning={reviewMeaning(f)} />
                 </td>
@@ -54,7 +60,7 @@ export function ReportFindingsTable({ findings }: { findings: ListedFinding[] })
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollArea>
     </DashCard>
   );
 }

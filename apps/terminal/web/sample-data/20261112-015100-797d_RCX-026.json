@@ -111,7 +111,8 @@
       ".git",
       "node_modules",
       "vendor",
-      "secrets"
+      "secrets",
+      "tests"
     ],
     "allowed_ports": [],
     "time_limit_minutes": 0,
@@ -256,7 +257,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Payment webhook signature not verified"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "004",
@@ -308,7 +311,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Discount code checked only in the browser"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -360,7 +365,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Cart total computed with floating point"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -412,7 +419,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Card last four digits written to the debug log"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -464,7 +473,9 @@
       "validation_proof": [],
       "source_claims": [
         "trivy: Container image runs as root"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     },
     {
       "id": "006",
@@ -516,7 +527,9 @@
       "validation_proof": [],
       "source_claims": [
         "grype: Pinned express release has a published advisory"
-      ]
+      ],
+      "ai_review": "AI: unsure — matched on a version only",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

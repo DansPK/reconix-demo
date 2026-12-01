@@ -3,7 +3,7 @@
 from typing import List, NamedTuple, Optional
 
 from rich.text import Text
-from textual import events, on
+from textual import events
 from textual.app import ComposeResult
 from textual.containers import Vertical, VerticalScroll
 from textual.screen import Screen
@@ -15,7 +15,7 @@ from ..flow import RunController
 from ..models import Choice, EditIntent
 from ..widgets import (
     ChatBar, ChoiceMenu, FlowProgress, PlanOrder, Question, ScopePanel, SessionBar, StepChat,
-    TickList, UserMessage, motion,
+    TickList, UserMessage,
 )
 from ..widgets.plan_rows import PlanPanel
 from ..widgets.step_chat import THINKING
@@ -83,16 +83,6 @@ class ReconixScreen(Screen):
         with container:
             yield from self.compose_body()
         yield Footer()
-
-    @on(events.Mount)
-    def _arrive(self) -> None:
-        """Fade the body in when you arrive on this screen, but not when the same screen is
-        rebuilt as the run moves (that would flicker on every step)."""
-        if self.app.motion_flow == self.flow_name:
-            return
-        self.app.motion_flow = self.flow_name
-        for body in self.query("#body"):
-            motion.fade_in(body, duration=0.45)
 
     def compose_body(self) -> ComposeResult:  # pragma: no cover - overridden
         return iter(())

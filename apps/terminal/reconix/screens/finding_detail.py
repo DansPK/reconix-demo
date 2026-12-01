@@ -13,7 +13,7 @@ from .. import store, theme
 from ..models import Finding
 from ..wording import counted
 from ..widgets.findings import (
-    cvss_text, for_display, mask, severity_text, triage_text, validation_text,
+    ai_review_text, cvss_text, for_display, mask, severity_text, triage_text, validation_text,
 )
 
 
@@ -55,8 +55,8 @@ class FindingDetailScreen(ReconixScreen):
 
     def view_state(self) -> object:
         f = self._finding()
-        return ((f.fid, f.status, f.effective_severity, f.triage_note,
-                 self.app.finding_unmasked) if f else None)
+        return ((f.fid, f.status, f.effective_severity, f.triage_note, f.ai_review,
+                 f.scanner_severity, self.app.finding_unmasked) if f else None)
 
     @staticmethod
     def _empty_state() -> Text:
@@ -102,6 +102,9 @@ class FindingDetailScreen(ReconixScreen):
             yield Static(Text.assemble(
                 (f"{d.fid} · {d.path} · detected by ", theme.MUTED), (d.tool, theme.TEAL),
                 ("    " if tail else "", ""), tail))
+            if d.ai_review:  # a label only: category, severity and status are unchanged
+                yield Static(Text.assemble(ai_review_text(d), ("   (label only)", theme.DIM)),
+                             id="detail-ai-review")
         with Horizontal(id="detail-cols"):
             with Vertical(classes="panel") as evidence:
                 evidence.border_title = "▤ EVIDENCE"

@@ -236,7 +236,9 @@
       ],
       "source_claims": [
         "httpx: Order details open for any order number"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "002",
@@ -288,7 +290,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Coupon can be applied more than once"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -340,7 +344,9 @@
       "validation_proof": [],
       "source_claims": [
         "nikto: Account email change has no request token"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "004",
@@ -392,7 +398,9 @@
       "validation_proof": [],
       "source_claims": [
         "httpx: Password reset links sent over plain HTTP"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -444,7 +452,9 @@
       "validation_proof": [],
       "source_claims": [
         "ffuf: Product image folder lists its files"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

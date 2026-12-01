@@ -15,6 +15,7 @@ import { useMarkNav } from "@/components/dashboard/use-mark-nav";
 import { useRunHref } from "@/components/dashboard/view-url";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RUN_STATUS } from "@/lib/status";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type Days = Extract<ActivityCard, { mode: "days" }>;
 
@@ -56,7 +57,7 @@ export function RunsPerDay({ data }: { data: Days }) {
 
   return (
     <>
-      <div className="dash-chart-scroll">
+      <ScrollArea axis="x" className="dash-chart-scroll" viewportClassName="dash-chart-scroll-viewport">
         <div ref={group} role="group" aria-label={data.summary} aria-describedby={hint} className="dash-days" onKeyDown={nav.onKeyDown}>
           <div aria-hidden className="dash-yaxis">
             {data.yTicks.map((v) => (
@@ -104,7 +105,7 @@ export function RunsPerDay({ data }: { data: Days }) {
           </div>
           <Axis ticks={data.ticks} className="dash-days-axis" />
         </div>
-      </div>
+      </ScrollArea>
       <p id={hint} className="sr-only">
         Arrow keys move between days; Enter lists that day&apos;s runs.
       </p>

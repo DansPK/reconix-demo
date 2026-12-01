@@ -111,7 +111,8 @@
       ".git",
       "node_modules",
       "vendor",
-      "secrets"
+      "secrets",
+      "tests"
     ],
     "allowed_ports": [],
     "time_limit_minutes": 0,
@@ -257,7 +258,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: OS command injection"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -310,7 +313,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Catalog search query built by string concatenation"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "003",
@@ -363,7 +368,9 @@
       "validation_proof": [],
       "source_claims": [
         "gitleaks: Hard-coded API credential"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "004",
@@ -415,7 +422,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Path traversal in invoice download"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "005",
@@ -467,7 +476,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Server-side request forgery in image import"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "006",
@@ -519,7 +530,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Reflected XSS in profile page"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "007",
@@ -571,7 +584,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Overly permissive CORS policy"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "008",
@@ -623,7 +638,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Stack trace exposed in API error"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "009",
@@ -675,7 +692,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Weak password hash (MD5)"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     },
     {
       "id": "010",
@@ -727,7 +746,9 @@
       "validation_proof": [],
       "source_claims": [
         "Semgrep: Session cookie missing HttpOnly and Secure"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

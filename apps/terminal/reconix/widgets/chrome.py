@@ -16,6 +16,17 @@ PHASE_SHORT = {"scope_pending": "Scope pending", "plan_pending": "Plan ready",
                "waiting_account": "Login needed", "awaiting_approval": "Awaiting you"}
 
 
+def header_width(widget: Static) -> int:
+    """The width a header row draws at. A new page's header has no size of its own until its
+    first layout, so it reads the screen's width minus its padding: drawing it at a guessed
+    width first made it jump on every page switch."""
+    if widget.size.width:
+        return widget.size.width
+    if widget.is_attached and widget.screen.size.width:
+        return max(1, widget.screen.size.width - widget.styles.gutter.width)
+    return 120
+
+
 class SessionBar(Static):
     """Top session bar: brand + assessment context, then the run's phase and the services.
 
@@ -110,7 +121,7 @@ class SessionBar(Static):
         ]
 
     def refresh_line(self) -> None:
-        width = self.size.width or 120
+        width = header_width(self)
         assessment = store.get_assessment()
         head = Text.assemble(("◆ ", theme.CYAN), ("reconix", f"bold {theme.CYAN}"), ("    ", ""))
         parts = self._parts()
@@ -179,7 +190,7 @@ class FlowProgress(Static):
         self.refresh_line()
 
     def refresh_line(self) -> None:
-        self.update(self._render_line(self.size.width or 120))
+        self.update(self._render_line(header_width(self)))
 
     def _steps(self) -> List[str]:
         return [name for name in self.app.flow_order() if name not in self.SUB_STEPS]

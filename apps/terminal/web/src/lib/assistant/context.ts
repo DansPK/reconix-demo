@@ -6,6 +6,7 @@
    fence), cut to a field's length. The passages of the TUI's /add-on files relevant to the
    question (knowledge/) go last, in their own section of the same untrusted data, and the whole
    stays within CONTEXT_LIMIT: the assessment data gives way to them. */
+import { cutText } from "@/lib/text";
 import { assessmentView } from "../data/adapt";
 import { hourMinute, shortDay } from "../data/format";
 import { type Assessment, FINDING_SEVERITIES as SEVERITY_ORDER } from "../data/schema";
@@ -29,7 +30,7 @@ export function clean(value: unknown, max = FIELD): string {
     .replace(/>/g, "›")
     .replace(/\s+/g, " ")
     .trim();
-  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  return flat.length > max ? `${cutText(flat, max - 1)}…` : flat;
 }
 const c = (value: unknown) => clean(value, SHORT);
 
@@ -131,6 +132,6 @@ export function buildContext(library: Assessment[], uid: string | null, knowledg
   const extra = knowledgeSection(knowledge);
   const room = extra ? CONTEXT_LIMIT - extra.length - 2 : CONTEXT_LIMIT;
   let text = lines.join("\n");
-  if (text.length > room) text = `${text.slice(0, room)}\n[cut: more data was not included]`;
+  if (text.length > room) text = `${cutText(text, room)}\n[cut: more data was not included]`;
   return { scope, text: extra ? `${text}\n\n${extra}` : text };
 }

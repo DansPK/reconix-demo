@@ -295,7 +295,9 @@
       ],
       "source_claims": [
         "nmap: Remote desktop open to the whole warehouse network"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -357,7 +359,9 @@
       ],
       "source_claims": [
         "nmap: Barcode service sends data unencrypted"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -409,7 +413,9 @@
       "validation_proof": [],
       "source_claims": [
         "testssl.sh: Label printer console uses an expired certificate"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     }
   ],
   "reports": [

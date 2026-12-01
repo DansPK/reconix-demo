@@ -6,7 +6,7 @@ import { type Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 
-import { counted, hydrated, newest, sample } from "./support";
+import { counted, hydrated, newest, openView, sample, sideways } from "./support";
 
 const PER_PAGE = 10;
 const all = sample();
@@ -40,7 +40,7 @@ async function open(page: Page, query = "") {
 test("lists every saved run newest first, at most ten a page, with the pager", async ({ page }) => {
   await open(page);
   // the Report view (hidden) carries the same tag: look only in the open view
-  await expect(page.locator("main > :not([hidden])").getByText(`All ${all.length} ${all.length === 1 ? "run" : "runs"}`)).toBeVisible();
+  await expect(openView(page).getByText(`All ${all.length} ${all.length === 1 ? "run" : "runs"}`)).toBeVisible();
   await expect(rows(page)).toHaveCount(Math.min(all.length, PER_PAGE));
   await expect(rows(page).first()).toContainText(newest().label);
   await expect(pager(page)).toContainText(`Page 1 of ${pages} · ${results}`);
@@ -129,14 +129,6 @@ test("a row opens that run's Overview at /assessments/<uid>", async ({ page }) =
   await page.getByRole("button", { name: "Choose an assessment" }).click();
   await expect(page.locator('[role="dialog"] a[aria-current="true"]')).toHaveAttribute("href", `/assessments/${a.uid}`);
 });
-
-/** How far the page and the content area scroll sideways (both must be 0). */
-const sideways = (page: Page) =>
-  page.evaluate(() => {
-    const root = document.scrollingElement!;
-    const main = document.querySelector("main")!;
-    return { page: root.scrollWidth - root.clientWidth, content: main.scrollWidth - main.clientWidth };
-  });
 
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });

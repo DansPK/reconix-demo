@@ -22,13 +22,30 @@ const SCHEMES = "bearer|basic|digest|token|negotiate|ntlm|dpop|apikey|aws4-hmac-
 const NOT_A_VALUE =
   "a|an|the|not|no|now|set|unset|empty|missing|invalid|expired|required|wrong|correct|valid|stored|saved|masked|hidden|needed|ok|in|on|from|being|still|also|only|never|always|used|sent|shown|kept|encrypted|this|that|it";
 
+// Near the harness's rules for the same thing (services/ai/…/harness/masking.py; the TUI's
+// redact.py: the same). A name may end in a digit ("password2") or one of these words
+// ("SECRET_KEY_BASE"); only these, since "token_count=" and "password_hint:" are no secret
+const SUFFIX = "(?:[_-]?[0-9]|[_-](?:base|base64|b64|enc|encrypted|raw|plain|plaintext|confirm|confirmation))?";
+// Between a name and its value: ":" or "=", after the quote (escaped or not) a JSON key ends in
+const ASSIGN = String.raw`(\\*["']?\s*[:=]\s*)`;
+// "token: Bearer abc": the key after the word is masked, not only the word
+const BEARER = "(?:bearer[ \\t]+)?";
+// A value: one masked already (so masking twice changes nothing more: its closing brackets stay),
+// a quoted text (a \" inside it does not end it, unless that reads past the real end: "C:\dir\"),
+// an escaped quoted one (JSON inside a string), or the rest of the word
+const QUOTED = String.raw`${MASK}(?=[}\])]*(?:[\s,;&]|$))|(?:"[^"\\]*(?:\\[\s\S][^"\\]*)*"|'[^'\\]*(?:\\[\s\S][^'\\]*)*')(?=[\s,;&)}\]\\<]|$)|"[^"]*"|'[^']*'|\\"[^"\\]*(?:(?:\\\\\\"|\\(?!")[\s\S])[^"\\]*)*\\"|\\+"[^"]*"`;
+const VALUE = String.raw`(${QUOTED}|[^\s,;&]+)`;
+// A password goes on past "," or ";" ("Abc,Def1", "P@ss;word") unless a new key starts there
+// ("abc;User=sa", `1,"user":"bob"`) or a space follows
+const LONG_VALUE = String.raw`(${QUOTED}|[^\s,;&]+(?:[,;](?![{\[]*\\*["']?[A-Za-z_][A-Za-z0-9_.-]*\\*["']?\s*[:=])[^\s,;&]+)*)`;
+
 const PATTERNS: [RegExp, string][] = [
   // https://user:password@host → https://••••@host. The scheme starts where no scheme character
   // precedes it (a lookbehind, not \b): from every boundary inside a run such as "a.a.a.…" the
   // scheme would swallow the rest of the run and back off, quadratic in its length
   [/(?<![a-z0-9+.-])([a-z][a-z0-9+.-]*:\/\/)[^/\s@:]+:[^/\s@]*@/gi, `$1${MASK}@`],
   // Authorization: Bearer … → keep the header and the scheme, mask the credential
-  [new RegExp(`\\b((?:proxy-)?authorization)\\b(\\s*[:=]\\s*)((?:${SCHEMES})\\s+)?("[^"]*"|'[^']*'|[^\\s,;&]+)`, "gi"), `$1$2$3${MASK}`],
+  [new RegExp(`\\b((?:proxy-)?authorization)\\b${ASSIGN}((?:${SCHEMES})\\s+)?${VALUE}`, "gi"), `$1$2$3${MASK}`],
   // Cookie: a=1; sid=2 → every cookie on the header line, not just the first
   [/\b((?:set-)?cookie)(\s*:\s*)[^\r\n]+/gi, `$1$2${MASK}`],
   // cookie=…, password=…, api_key: "…", DB_PASSWORD=…, OPENAI_API_KEY: … → keep the name, mask the
@@ -38,7 +55,14 @@ const PATTERNS: [RegExp, string][] = [
   // scanned name prefix: a prefix tried after every "_" of a long "a_a_a…" run would scan the rest
   // of the run each time, quadratic in its length
   [
-    /(?<![a-z0-9])((?:set-)?cookie|pass|password|passwd|pwd|secret|client[_-]?secret|token|access[_-]?token|refresh[_-]?token|api[_-]?key|access[_-]?key|private[_-]?key|session[_-]?id|sessionid)(\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;&]+)/gi,
+    new RegExp(`(?<![a-z0-9])((?:pass(?:word|wd|[_-]?phrase|code)?|pwd)${SUFFIX})${ASSIGN}${BEARER}${LONG_VALUE}`, "gi"),
+    `$1$2${MASK}`,
+  ],
+  [
+    new RegExp(
+      `(?<![a-z0-9])((?:set-)?cookie|(?:secret|client[_-]?secret|token|access[_-]?token|refresh[_-]?token|api[_-]?key|access[_-]?key|secret[_-]?key|private[_-]?key|(?:master|encryption|signing|app)[_-]?key|session[_-]?id)${SUFFIX})${ASSIGN}${BEARER}${VALUE}`,
+      "gi",
+    ),
     `$1$2${MASK}`,
   ],
   // "my password is hunter2", "the api key is …", "token is …": the next word is the secret, unless

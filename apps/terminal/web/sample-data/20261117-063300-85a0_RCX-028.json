@@ -236,7 +236,9 @@
       ],
       "source_claims": [
         "Nuclei: Partner invoices readable across accounts"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "004",
@@ -289,7 +291,9 @@
       "validation_proof": [],
       "source_claims": [
         "Nuclei: Partner role can be changed in the profile form"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "HIGH"
     },
     {
       "id": "002",
@@ -341,7 +345,9 @@
       "validation_proof": [],
       "source_claims": [
         "dalfox: Stored script in support ticket subject"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "005",
@@ -393,7 +399,9 @@
       "validation_proof": [],
       "source_claims": [
         "nikto: Price list page can be framed by other sites"
-      ]
+      ],
+      "ai_review": "AI: likely real",
+      "scanner_severity": "MEDIUM"
     },
     {
       "id": "003",
@@ -445,7 +453,9 @@
       "validation_proof": [],
       "source_claims": [
         "httpx: Password reset page reveals registered emails"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     },
     {
       "id": "006",
@@ -497,7 +507,9 @@
       "validation_proof": [],
       "source_claims": [
         "ffuf: Directory listing on uploaded brochures"
-      ]
+      ],
+      "ai_review": "AI: unsure — needs a person",
+      "scanner_severity": "LOW"
     }
   ],
   "reports": [

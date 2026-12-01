@@ -11,10 +11,11 @@ import type { ApiAssessmentRow } from "./assessments";
 import { CoreApiError } from "./client";
 import type { ApiAssessment, ApiFinding } from "./findings";
 import type { ApiOverview, ApiReport } from "./reports";
-import type { Assessment, Finding } from "../data/schema";
+import type { Assessment, Finding, FindingSeverity } from "../data/schema";
 import { findingId } from "../data/adapt";
 import { isFalsePositive } from "../data/stats";
 import { loadLibrary } from "../data/store";
+import { severityBucket } from "../report/counts";
 
 /** The saved runs' own ids (`20260929-112000-8c51_RCX-001`) double as their assessment ids:
     the routes' `<id>` place and the view matching both accept them (see isAssessmentId). */
@@ -34,6 +35,8 @@ const apiStatus = (a: Assessment): ApiAssessmentRow["assessment_status"] =>
 
 /** The severity the reports and rows count by: the analyst's override, else the detected one. */
 const effectiveSeverity = (f: Finding): string => f.effective_severity || f.severity_override || f.severity;
+/** Where a finding counts in severity totals: the report's rule, as the Core API counts (severityBucket). */
+const totalsSeverity = (f: Finding): string => severityBucket(f.finding_category, effectiveSeverity(f) as FindingSeverity);
 
 // --- assessments (the Findings view's picker and the all-reports table) -------------------
 
@@ -148,7 +151,7 @@ export async function localOverview(assessmentId: string): Promise<ApiOverview> 
   const counted = countedFindings(a);
   const bySeverity: Record<string, number> = {};
   for (const f of counted) {
-    const level = effectiveSeverity(f);
+    const level = totalsSeverity(f);
     bySeverity[level] = (bySeverity[level] ?? 0) + 1;
   }
   const started = a.run.started_at ? Date.parse(a.run.started_at) : NaN;
@@ -185,7 +188,7 @@ export async function localAssessmentRows(): Promise<ApiAssessmentRow[]> {
   const all = await saved();
   const worst = (a: Assessment): ApiAssessmentRow["worst_severity"] => {
     const order = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "NONE", "UNKNOWN"];
-    const levels = countedFindings(a).map((f) => effectiveSeverity(f));
+    const levels = countedFindings(a).map((f) => totalsSeverity(f));
     return (order.find((level) => levels.includes(level)) ?? null) as ApiAssessmentRow["worst_severity"];
   };
   return all.map((a) => ({

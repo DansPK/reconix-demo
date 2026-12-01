@@ -3,6 +3,7 @@
    so transitions match each page's geometry with zero layout shift. */
 import type { ReactNode } from "react";
 
+import { ContentArea } from "@/components/dashboard/content-area";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import type { View } from "@/components/dashboard/view-name";
 import { cn } from "@/lib/utils";
@@ -44,12 +45,12 @@ export function DashboardSkeletonFrame({
             </div>
           </header>
         )}
-        <main className="dash-content" aria-busy="true">
+        <ContentArea busy>
           <div role="status" className="h-full">
             <span className="sr-only">{label}</span>
             {children}
           </div>
-        </main>
+        </ContentArea>
       </div>
     </div>
   );

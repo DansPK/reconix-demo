@@ -1,0 +1,113 @@
+/* ---- Scrollbars: every scroll area (components/ui/scroll-area.tsx), the page's own included
+   (components/ui/page-scroll.tsx), drawn by Radix UI Scroll Area. This file is all of it: which
+   way each area scrolls, the layout of its parts, and the bars' theme, built from the colour
+   tokens, so it follows them. A bar is a thin rounded thumb over the content (no layout shift):
+   it shows while the pointer moves over its area or the area scrolls (`data-shown` on the host),
+   fades a moment after (HIDE_DELAY_MS, components/ui/scroll-options.ts), widens and brightens on
+   a faint track under the pointer, and turns teal while it is dragged. ---- */
+
+/* ---- The page: the window never scrolls, the page's scroll area does ---- */
+html, body { height: 100%; overflow: hidden; }
+.ui-page { height: 100vh; height: 100dvh; }
+/* the focus the keys need (lib/scroll.ts focusPageScroller) draws no mark: it is no tab stop */
+.ui-page-viewport:focus { outline: none; }
+/* the docs' "On this page" links glide below the fixed frame; reduced motion gets none */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-page-viewport:has(.dash-page[data-docs]) { scroll-behavior: smooth; }
+}
+/* print: the whole page, not the screen's height of it. The page and every scroll area grow to
+   their content (a paged medium has nothing to scroll), and no bar is drawn. */
+@media print {
+  html, body { height: auto; overflow: visible; }
+  .ui-page { height: auto; }
+  .ui-scroll-viewport { overflow: visible !important; }
+  .ui-scroll-bar { display: none; }
+}
+/* the page's bars sit over everything, the assistant stage included */
+.ui-page > .ui-scroll-bar { z-index: 60; }
+
+/* ---- Parts: host (Radix Root) > viewport > content, the bars beside the viewport ----
+   The host is a column the viewport fills, so a box with a height or a max-height scrolls inside
+   it; `min-height: 0` lets a host flex-shrink inside a column (a pane under its filters). The
+   viewport is a column too, holding the content: at its own height for a scroll down (as wide as
+   the viewport), at least the viewport's width and as wide as it must be for a scroll sideways.
+   An area that lays its inside out (a flex column, a gap) styles `.x-viewport > .ui-scroll-content`.
+   In the components layer, so a Tailwind display or position utility on the host (`hidden`,
+   `xl:block`, `absolute`, `xl:sticky`) and an area's own CSS win (Radix's inline position is dropped). */
+@layer components {
+  .ui-scroll { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .ui-scroll-viewport { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; min-height: 0; }
+  .ui-scroll-content { flex: none; }
+  .ui-scroll-viewport:is([data-axis="x"], [data-axis="both"]) > .ui-scroll-content { align-self: flex-start; min-width: 100%; }
+}
+
+/* ---- Which way each viewport scrolls ----
+   From the CSS, not Radix (which hides an axis without a drawn bar, `hideScrollbars` included),
+   so it is right before the scripts start. `!important`: Radix writes overflow in the style
+   attribute. A viewport that scrolls only under a media query (`data-media`, named in
+   components/ui/scroll-options.ts) is a plain box elsewhere, so sticky children follow the page.
+   Its native bar is never drawn. */
+.ui-scroll-viewport { scrollbar-width: none; }
+.ui-scroll-viewport::-webkit-scrollbar { display: none; }
+.ui-scroll-viewport[data-axis="y"] { overflow-x: hidden !important; overflow-y: scroll !important; }
+.ui-scroll-viewport[data-axis="x"] { overflow-x: scroll !important; overflow-y: hidden !important; }
+.ui-scroll-viewport[data-axis="both"] { overflow: scroll !important; }
+.ui-scroll-viewport[data-media] { overflow: visible !important; }
+@media (min-width: 1280px) and (min-height: 760px) {
+  .ui-scroll-viewport[data-media="fixed-frame"][data-axis="y"] { overflow-x: hidden !important; overflow-y: scroll !important; }
+  .ui-scroll-viewport[data-media="fixed-frame"][data-axis="x"] { overflow-x: scroll !important; overflow-y: hidden !important; }
+}
+@media (max-width: 767.98px) {
+  .ui-scroll-viewport[data-media="phone"][data-axis="y"] { overflow-x: hidden !important; overflow-y: scroll !important; }
+  .ui-scroll-viewport[data-media="phone"][data-axis="x"] { overflow-x: scroll !important; overflow-y: hidden !important; }
+}
+@media (min-width: 1024px) {
+  .ui-scroll-viewport[data-media="two-panes"][data-axis="y"] { overflow-x: hidden !important; overflow-y: scroll !important; }
+  .ui-scroll-viewport[data-media="two-panes"][data-axis="x"] { overflow-x: scroll !important; overflow-y: hidden !important; }
+}
+
+/* A focused viewport shows a focus mark: a box that scrolls with a `label` while it is a tab
+   stop, or any viewport that is a tab stop of its own. Inset, since the host clips what is
+   outside it. */
+.ui-scroll-viewport[data-scroll-viewport][tabindex="0"]:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* ---- The bars ---- */
+.ui-scroll-bar {
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 999px;
+  z-index: 5;
+  touch-action: none;
+  user-select: none;
+  opacity: 0;
+  pointer-events: none; /* a hidden bar never takes a click meant for the content under it */
+  transition: opacity 0.3s ease, background-color 0.15s;
+}
+.ui-scroll-bar[data-orientation="vertical"] { width: 10px; justify-content: flex-end; }
+.ui-scroll-bar[data-orientation="horizontal"] { height: 10px; flex-direction: column; justify-content: flex-end; }
+.ui-scroll[data-shown] > .ui-scroll-bar,
+.ui-scroll-bar:hover,
+.ui-scroll-bar:active { opacity: 1; pointer-events: auto; transition-duration: 0.15s; }
+/* nothing to scroll: no thumb, so no track either (still laid out: Radix measures the bar) */
+.ui-scroll-bar:not(:has(> .ui-scroll-thumb)) { visibility: hidden; }
+.ui-scroll-bar:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.ui-scroll-bar:active { background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+
+/* The thumb: Radix sets its length and moves it; its thickness is ours (`!important` over the
+   size Radix leaves in its style attribute). */
+.ui-scroll-thumb {
+  flex: none;
+  position: relative;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  transition: width 0.15s, height 0.15s, background-color 0.15s;
+}
+.ui-scroll-bar[data-orientation="vertical"] > .ui-scroll-thumb { width: 55% !important; }
+.ui-scroll-bar[data-orientation="horizontal"] > .ui-scroll-thumb { height: 55% !important; }
+.ui-scroll-bar[data-orientation="vertical"]:is(:hover, :active) > .ui-scroll-thumb { width: 100% !important; }
+.ui-scroll-bar[data-orientation="horizontal"]:is(:hover, :active) > .ui-scroll-thumb { height: 100% !important; }
+.ui-scroll-bar:hover > .ui-scroll-thumb { background: color-mix(in oklab, var(--foreground) 38%, transparent); }
+.ui-scroll-bar:active > .ui-scroll-thumb { background: color-mix(in oklab, var(--primary) 70%, transparent); }
+.ui-scroll-corner { background: transparent; }

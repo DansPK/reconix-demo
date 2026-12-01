@@ -5,6 +5,7 @@
    close button closes it and the chart puts focus back on the mark (see `closeTo`). */
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export function MarkDetails({
   title,
@@ -46,9 +47,9 @@ export function MarkDetails({
           <X className="size-4" aria-hidden />
         </button>
       </header>
-      <div className="dash-details-body">
+      <ScrollArea className="dash-details-body" viewportClassName="dash-details-body-viewport">
         {children}
-      </div>
+      </ScrollArea>
     </div>
   );
 }

@@ -21,7 +21,8 @@ def build_scope(parsed: ParsedTarget) -> ScopeManifest:
         kind="source", target_url=parsed.target_url, assessment_type="Source Code",
         allowed_actions=["Dependency scan", "secret scan", "static analysis"],
         allowed_methods=["read"],
-        excluded_paths=[".git", "node_modules", "vendor", "secrets"],
+        # "tests" leaves out test folders and test files for every tool but gitleaks
+        excluded_paths=[".git", "node_modules", "vendor", "secrets", "tests"],
         time_limit_minutes=0,  # no limit unless the operator sets one
         tools=list(TOOLS),
     )

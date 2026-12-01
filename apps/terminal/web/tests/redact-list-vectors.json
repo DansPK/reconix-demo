@@ -85,5 +85,9 @@
       "eyJ-eyJ-eyJ-eyJ-",
       "see.https://••••@app.example.com"
     ]
+  ],
+  [
+    ["HTTP/1.1 200 OK", "{\"user\":\"admin\",\"password\":\"hunter2\"}"],
+    ["HTTP/1.1 200 OK", "{\"user\":\"admin\",\"password\":••••}"]
   ]
 ]

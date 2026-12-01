@@ -3,6 +3,8 @@
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from .triage import scanner_rating
+
 
 @dataclass
 class Finding:
@@ -36,6 +38,8 @@ class Finding:
     validation_reason: str = ""
     validation_proof: List[str] = field(default_factory=list)
     source_claims: List[str] = field(default_factory=list)
+    ai_review: str = ""  # the AI's triage opinion as a label (models/triage.py); never a decision
+    scanner_severity: str = ""  # the highest severity a scanner gave (unverified), "" if none
 
     @property
     def confirmed(self) -> bool:
@@ -57,6 +61,12 @@ class Finding:
     def effective_severity(self) -> str:
         """The severity to act on: the analyst's override, else the detected one."""
         return self.severity_override or self.severity
+
+    @property
+    def scanner_rating(self) -> str:
+        """"HIGH (scanner, unverified)" when the proven severity is UNKNOWN and a scanner rated
+        it; a label only (counts, totals and sorting still use the proven severity)."""
+        return scanner_rating(self.effective_severity, self.scanner_severity)
 
     @property
     def cwe(self) -> List[str]:

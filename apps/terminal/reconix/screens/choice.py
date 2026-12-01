@@ -90,7 +90,10 @@ class ChoiceScreen(ModalScreen[Optional[str]]):
         """A dialog with no body lets its menu use the room the screen has (the menu's own
         cap is 12 rows), so a long list such as /provider shows from its first choice
         whenever every choice fits, instead of scrolling while rows stay free."""
-        menu = self.query_one("#dialog-menu", ChoiceMenu)
+        menus = self.query("#dialog-menu")
+        if not menus:
+            return  # the dialog closed before this deferred fit ran
+        menu = menus.first(ChoiceMenu)
         pinned = sum(child.outer_size.height for child in dialog.children) - menu.outer_size.height
         room = int(self.size.height * 0.9) - dialog.styles.gutter.height - pinned
         wanted = max(12, room)
@@ -107,7 +110,8 @@ class ChoiceScreen(ModalScreen[Optional[str]]):
             return
         if any(body.max_scroll_y > 0 for body in self.query(".dialog-body")):
             self._scroll_hint_shown = True
-            self.query_one(".menu-hint", Static).update(menu_hint("cancel", self.SCROLL_HINT))
+            for hint in self.query(".menu-hint"):  # none once the dialog is closing
+                hint.update(menu_hint("cancel", self.SCROLL_HINT))
             self.call_after_refresh(self._fit_body)
 
     def on_choice_menu_chosen(self, event: ChoiceMenu.Chosen) -> None:

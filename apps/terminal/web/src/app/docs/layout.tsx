@@ -1,4 +1,5 @@
 import { CardCursorLight } from "@/components/dashboard/card-cursor-light";
+import { ContentArea } from "@/components/dashboard/content-area";
 import { HydratedMark } from "@/components/dashboard/hydrated-mark";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { DocsTopBar } from "@/components/docs-top-bar";
@@ -12,8 +13,10 @@ import { requireSignedIn } from "@/lib/auth/guard";
  * request, so they carry the proxy's CSP nonce like every other page. Server component.
  *
  * The docs scroll natively, like the dashboard (frame.css): on the fixed desktop frame the
- * content area is the scroller, elsewhere the window. `data-docs` turns off the dashboard's
- * intro reveal (the docs have no intro) and turns on smooth hash links (dashboard.css).
+ * content area is the scroller, elsewhere the page (components/ui/page-scroll.tsx).
+ * `data-docs` turns off the dashboard's intro reveal (the docs have no intro) and turns on
+ * smooth hash links on whichever scrolls (the content area: dashboard.css; the page's scroller:
+ * styles/scrollbars.css).
  */
 export default async function DocsLayout({ children }: { children: React.ReactNode }) {
   await requireSignedIn();
@@ -24,10 +27,7 @@ export default async function DocsLayout({ children }: { children: React.ReactNo
       <div className="dash-frame">
         <Sidebar active={null} docsActive />
         <DocsTopBar />
-        {/* tabIndex -1: focusable by script and click, so the keys scroll it (no tab stop) */}
-        <main className="dash-content" tabIndex={-1}>
-          {children}
-        </main>
+        <ContentArea focusable>{children}</ContentArea>
       </div>
     </div>
   );

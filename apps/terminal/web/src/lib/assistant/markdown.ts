@@ -20,7 +20,8 @@ const NUMBER = /^\s*\d{1,3}[.)]\s+/;
 const HEADING = /^\s*(#{1,6})\s+/;
 const QUOTE = /^\s*>\s?/;
 const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
-const FENCE = /^\s*(```|~~~)\s*([\w+#.-]{0,24})/;
+// an opening fence: three or more of one marker (a ``` line with a backtick after it is inline code)
+const FENCE = /^\s*(`{3,}(?=[^`]*$)|~{3,})\s*([\w+#.-]{0,24})/;
 // a table's separator line, matched on the trimmed line (linear: no nested repeats)
 const TABLE_SEP = /^\|?\s*:?-+:?(?:\s*\|\s*:?-+:?)*\s*\|?$/;
 const MAX_COLUMNS = 12;
@@ -41,6 +42,39 @@ const alignOf = (sep: string): Align => {
   return s.startsWith(":") ? "left" : null;
 };
 
+/** `line` closes a code block opened with `fence`: the same marker, at least as many, nothing else. */
+const closesFence = (line: string, fence: string) => {
+  const t = line.trim();
+  return t.length >= fence.length && t === fence[0].repeat(t.length);
+};
+
+/** A table's start still on its way: its header line, then at most a separator line that isn't
+    whole yet ("|:--|:"), with no table line before them. */
+const PARTIAL_SEP = /^\|?[\s:|-]*$/;
+
+/**
+ * The text of a reply that is still streaming, without a table's start that hasn't become a
+ * table yet. Until its separator line arrives, a header line ("| Finding | Severity |") reads as
+ * a paragraph: shown, it would flash as raw bars and then turn into the table's head a moment
+ * later. Held back here, the table appears once, with its head. Only the end of the text is
+ * held; a finished reply is parsed whole.
+ */
+export function holdPendingTable(text: string): string {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  let end = lines.length;
+  if (end > 1 && lines[end - 1] === "") end -= 1; // the header line has ended, nothing after it yet
+  const isBar = (i: number) => i >= 0 && lines[i].trim().startsWith("|");
+  let start = end - 1;
+  // the last line is a separator still arriving under a header line
+  if (start > 0 && isBar(start - 1) && PARTIAL_SEP.test(lines[start].trim()) && !TABLE_SEP.test(lines[start].trim())) start -= 1;
+  // a header line with nothing under it yet, and no table above it (a row of a table shows as one)
+  if (!isBar(start) || isBar(start - 1)) return text;
+  if (start + 1 < end && TABLE_SEP.test(lines[start + 1].trim())) return text;
+  // inside a code block still open, a line with bars is code: shown as it comes
+  if (lines.slice(0, start).filter((l) => FENCE.test(l)).length % 2 === 1) return text;
+  return lines.slice(0, start).join("\n");
+}
+
 /** Splits reply text into blocks (pure; unit-tested). */
 export function parseBlocks(text: string): Block[] {
   const blocks: Block[] = [];
@@ -56,8 +90,7 @@ export function parseBlocks(text: string): Block[] {
     if (fence) {
       flush();
       const code: string[] = [];
-      const close = fence[1];
-      for (i += 1; i < lines.length && !lines[i].trim().startsWith(close); i++) code.push(lines[i]);
+      for (i += 1; i < lines.length && !closesFence(lines[i], fence[1]); i++) code.push(lines[i]);
       blocks.push({ kind: "code", lang: fence[2].toLowerCase(), text: code.join("\n") });
       continue;
     }

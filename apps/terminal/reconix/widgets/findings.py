@@ -52,11 +52,27 @@ def for_display(finding: Finding) -> Finding:
     )
 
 
-def severity_text(finding: Finding) -> Text:
-    """■ HIGH — the effective severity (an analyst override is marked with *)."""
+def severity_text(finding: Finding, compact: bool = False) -> Text:
+    """■ HIGH — the effective severity (an analyst override is marked with *).
+
+    An UNKNOWN severity a scanner rated shows that rating, marked: "■ HIGH (scanner,
+    unverified)", or "■ HIGH (scanner)" when `compact` (the findings table). A label only:
+    sorting, filters and counts still use the proven severity.
+    """
     severity = finding.effective_severity
+    rated = finding.scanner_severity if finding.scanner_rating else ""
+    if rated:
+        # Muted, never the severity's own colour: an unproven rating must not look like a real one.
+        mark = " (scanner)" if compact else " (scanner, unverified)"
+        return Text.assemble((f"■ {rated}", theme.MUTED), (mark, theme.DIM))
     mark = "*" if finding.severity_override else ""
     return Text(f"■ {severity}{mark}", style=f"bold {theme.SEVERITY.get(severity, theme.MUTED)}")
+
+
+def ai_review_text(finding: Finding) -> Text:
+    """The AI's triage opinion as one label line ("AI: likely false alarm — …"), or empty.
+    A label only: the finding's category, severity and status are unchanged."""
+    return Text(finding.ai_review, style=theme.CYAN) if finding.ai_review else Text("")
 
 
 def validation_text(finding: Finding) -> Text:
@@ -184,6 +200,9 @@ def finding_preview(finding: Finding, width: int = 100) -> Text:
         meta.append("  ·  ", style=theme.DIM)
         meta.append(_first_sentence(where, max(20, width - meta.cell_len)), style=theme.MUTED)
     out.append_text(meta)
+    if finding.ai_review:
+        out.append("\n")
+        out.append_text(ai_review_text(finding))
     rows = (
         ("What", finding.description),
         ("Impact", finding.impact),
@@ -207,8 +226,5 @@ class FindingPreview(Static):
             self.update("")
             return
         shown = for_display(finding)
-        if shown.fid != getattr(self, "_fid", None):
-            self._fid = shown.fid
-            motion.fade_in(self, duration=0.3)
         self.border_title = Text(f"Finding {shown.fid}", style=f"bold {theme.TEXT}")
         self.update(finding_preview(shown, self.size.width or 100))

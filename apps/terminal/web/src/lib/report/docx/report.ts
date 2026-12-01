@@ -11,6 +11,7 @@ import {
   SEVERITIES,
 } from "@/lib/data/schema";
 
+import { impactView } from "@/lib/impact";
 import { counts, percents, sevRank, shortDate, title, validationLine } from "../html";
 import {
   categoryLabel,
@@ -23,6 +24,7 @@ import {
   reportCounts,
   scoreForReport,
   severityForReport,
+  triageLabelRows,
   vectorForReport,
 } from "../counts";
 import { type Block, docxFile } from "./ooxml";
@@ -125,6 +127,7 @@ function findingBlocks(f: Finding): Block[] {
   if (score !== null) rows.push([isClassified ? "Validated CVSS" : "Scanner CVSS claim (unvalidated)", score.toFixed(1)]);
   if (vector) rows.push([isClassified ? "Validated CVSS vector" : "Scanner CVSS vector claim (unvalidated)", vector]);
   if (f.classification_uncertainty) rows.push(["Uncertainty", f.classification_uncertainty]);
+  rows.push(...triageLabelRows(f));
   const out: Block[] = [
     { kind: "heading", level: 2, text: `${f.id} · ${f.title}` },
     { kind: "kv", rows },
@@ -132,10 +135,11 @@ function findingBlocks(f: Finding): Block[] {
     { kind: "para", runs: [f.description || "—"] },
   ];
   const aiNotes = f.ai_notes;
-  if (aiNotes && (aiNotes.explanation || aiNotes.impact || aiNotes.remediation || aiNotes.uncertainty)) {
+  const impact = impactView(f.impact, aiNotes);
+  if (aiNotes && (aiNotes.explanation || (aiNotes.impact && !impact.fromAi) || aiNotes.remediation || aiNotes.uncertainty)) {
     out.push({ kind: "heading", level: 3, text: "AI assessment (not verified)" });
     if (aiNotes.explanation) out.push({ kind: "para", runs: [aiNotes.explanation] });
-    if (aiNotes.impact) out.push({ kind: "para", runs: [{ text: "Impact: ", bold: true }, aiNotes.impact] });
+    if (aiNotes.impact && !impact.fromAi) out.push({ kind: "para", runs: [{ text: "Impact: ", bold: true }, aiNotes.impact] });
     if (aiNotes.remediation) out.push({ kind: "para", runs: [{ text: "Remediation: ", bold: true }, aiNotes.remediation] });
     if (aiNotes.uncertainty) out.push({ kind: "para", runs: [{ text: "Uncertainty: ", bold: true }, aiNotes.uncertainty] });
   }
@@ -145,8 +149,8 @@ function findingBlocks(f: Finding): Block[] {
   if (valLine) out.push({ kind: "para", runs: [valLine] });
   out.push(
     { kind: "pre", lines: f.evidence },
-    { kind: "heading", level: 3, text: "Impact" },
-    { kind: "para", runs: [f.impact || "—"] },
+    { kind: "heading", level: 3, text: impact.fromAi ? "Impact (AI, not verified)" : "Impact" },
+    { kind: "para", runs: [impact.text || "—"] },
     { kind: "heading", level: 3, text: "Remediation" },
     { kind: "para", runs: [f.remediation || "—"] },
   );
