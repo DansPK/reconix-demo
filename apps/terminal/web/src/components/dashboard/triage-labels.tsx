@@ -14,7 +14,7 @@ export function ScannerRating({ finding, compact = false }: { finding: Labelled;
   if (!rating) return null;
   const text = compact ? `${finding.scannerSeverity} (scanner)` : rating;
   return (
-    <span data-scanner-rating title="The scanner's own rating; not verified, not counted" className="font-mono text-[11px] text-muted-foreground">
+    <span data-scanner-rating title="The scanner's own rating; not verified, not counted" className="font-mono text-[12px] text-muted-foreground">
       {text}
     </span>
   );

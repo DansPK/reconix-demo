@@ -74,7 +74,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
             <IconButton label="Previous finding" className={NAV_BTN} aria-disabled={!prev || undefined} onClick={() => prev && onSelect(prev.key)}>
               <ChevronLeft aria-hidden />
             </IconButton>
-            <span className="min-w-[4.5em] text-center font-mono text-[11px] tabnums text-muted-foreground">
+            <span className="min-w-[4.5em] text-center font-mono text-[12px] tabnums text-muted-foreground">
               {position.index + 1} of {position.total}
             </span>
             <IconButton label="Next finding" className={NAV_BTN} aria-disabled={!next || undefined} onClick={() => next && onSelect(next.key)}>
@@ -131,7 +131,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
         {f.validatedCvssVector && (
           <section>
             <h3 className="mb-1 text-[13px] font-medium text-foreground">Validated CVSS vector</h3>
-            <p className={cn("font-mono text-[11px] text-muted-foreground", WRAP)}>
+            <p className={cn("font-mono text-[12px] text-muted-foreground", WRAP)}>
               {f.validatedCvssVector}
             </p>
           </section>
@@ -172,7 +172,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
             )}
             {shown.length > 0 && (
               <ScrollArea axis="x" label="Evidence" className={cn("dash-tile rounded-lg", unmasked && revealable && "ring-1 ring-[var(--sev-critical)]")}>
-                <div className="w-max min-w-full p-3 font-mono text-[11px] leading-relaxed">
+                <div className="w-max min-w-full p-3 font-mono text-[12px] leading-relaxed">
                   {shown.map((e, i) => (
                     <div key={i} className={cn("whitespace-pre", EV_STYLE[e.tone])}>
                       {e.text}
@@ -362,7 +362,7 @@ export const FindingDetail = forwardRef<HTMLElement, FindingDetailProps>(functio
           </span>
           <StatusBadge meaning={FINDING_REVIEW[validationOf(f)]} label={reviewLabel(f)} />
           {f.references.length > 0 && (
-            <span className={cn("min-w-0 basis-full font-mono text-[11px] text-muted-foreground sm:ml-auto sm:basis-auto sm:text-right", WRAP)}>
+            <span className={cn("min-w-0 basis-full font-mono text-[12px] text-muted-foreground sm:ml-auto sm:basis-auto sm:text-right", WRAP)}>
               {f.references.join(" · ")}
             </span>
           )}

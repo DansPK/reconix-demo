@@ -31,6 +31,9 @@
 }
 
 @theme inline {
+  /* small text one step larger than Tailwind's 12px so labels stay readable on a projector */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
   --color-page: var(--page);
   --color-page-glow: var(--page-glow);
   --color-background: var(--background);

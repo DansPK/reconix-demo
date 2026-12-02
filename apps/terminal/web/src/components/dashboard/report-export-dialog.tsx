@@ -101,10 +101,10 @@ function asDoc(raw: unknown, fallback: ExportDocumentPreview): ExportDocumentPre
 function PdfPreview({ doc }: { doc: ExportDocumentPreview }) {
   const metaRows = Object.entries(doc.meta).filter(([k]) => k !== "title");
   return (
-    <div className="rounded border border-[#c9ced6] bg-white p-6 font-sans text-[12px] leading-[1.45] text-[#1b1f24] shadow-sm">
+    <div className="rounded border border-[#c9ced6] bg-white p-6 font-sans text-[13px] leading-[1.45] text-[#1b1f24] shadow-sm">
       <h3 className="mb-3 text-[20px] font-bold tracking-tight text-[#1b1f24]">{doc.meta.title ?? "Reconix assessment report"}</h3>
 
-      <table className="mb-4 w-full border-collapse text-left text-[11.5px]">
+      <table className="mb-4 w-full border-collapse text-left text-[12.5px]">
         <tbody>
           {metaRows.map(([name, value]) => (
             <tr key={name}>
@@ -119,7 +119,7 @@ function PdfPreview({ doc }: { doc: ExportDocumentPreview }) {
       <p className="whitespace-pre-wrap">{doc.executive_summary || "—"}</p>
 
       <h4 className="mt-5 mb-1.5 border-b border-[#c9ced6] pb-0.5 text-[14px] font-bold">Findings by severity</h4>
-      <table className="w-full border-collapse text-left text-[11.5px]">
+      <table className="w-full border-collapse text-left text-[12.5px]">
         <thead>
           <tr>
             <th className="border border-[#c9ced6] bg-[#eef1f5] px-2 py-1 font-semibold">Severity</th>
@@ -149,7 +149,7 @@ function PdfPreview({ doc }: { doc: ExportDocumentPreview }) {
             const level = LEVELS.includes(finding.severity_status) ? finding.severity_status : "UNKNOWN";
             return (
               <div key={finding.code}>
-                <h5 className="text-[12.5px] font-bold">
+                <h5 className="text-[13.5px] font-bold">
                   {finding.code} {finding.title}
                 </h5>
                 <p className="my-0.5">
@@ -168,7 +168,7 @@ function PdfPreview({ doc }: { doc: ExportDocumentPreview }) {
       )}
 
       <h4 className="mt-5 mb-1.5 border-b border-[#c9ced6] pb-0.5 text-[14px] font-bold">Tool runs</h4>
-      <table className="w-full border-collapse text-left text-[11px]">
+      <table className="w-full border-collapse text-left text-[12px]">
         <thead>
           <tr>
             <th className="border border-[#c9ced6] bg-[#eef1f5] px-2 py-1 font-semibold">Tool</th>
@@ -210,9 +210,9 @@ function PdfPreview({ doc }: { doc: ExportDocumentPreview }) {
 function DocxPreview({ doc }: { doc: ExportDocumentPreview }) {
   const metaRows = Object.entries(doc.meta).filter(([k]) => k !== "title");
   return (
-    <div className="rounded border border-slate-300 bg-white p-6 font-serif text-[12px] leading-relaxed text-slate-900 shadow-sm">
+    <div className="rounded border border-slate-300 bg-white p-6 font-serif text-[13px] leading-relaxed text-slate-900 shadow-sm">
       <h3 className="mb-2 text-[20px] font-bold text-[#1f3864]">{doc.meta.title ?? "Reconix assessment report"}</h3>
-      <div className="mb-4 space-y-0.5 text-[11.5px] text-slate-700">
+      <div className="mb-4 space-y-0.5 text-[12.5px] text-slate-700">
         {metaRows.map(([name, value]) => (
           <p key={name}>
             {name}: <span className="break-all">{value}</span>
@@ -224,7 +224,7 @@ function DocxPreview({ doc }: { doc: ExportDocumentPreview }) {
       <p className="whitespace-pre-wrap">{doc.executive_summary || "—"}</p>
 
       <h4 className="mt-4 mb-1 text-[14px] font-bold text-[#2f5496]">Findings by severity</h4>
-      <table className="w-full border-collapse text-left text-[11.5px]">
+      <table className="w-full border-collapse text-left text-[12.5px]">
         <thead>
           <tr>
             <th className="border border-slate-400 px-2 py-1 font-semibold">Severity</th>
@@ -253,15 +253,15 @@ function DocxPreview({ doc }: { doc: ExportDocumentPreview }) {
             const ids = [...(finding.cwe_ids ?? []), ...(finding.owasp_id ?? []), ...(finding.cve_ids ?? [])];
             return (
               <div key={finding.code}>
-                <h5 className="text-[12.5px] font-bold text-[#2f5496]">
+                <h5 className="text-[13.5px] font-bold text-[#2f5496]">
                   {finding.code} {finding.title}
                 </h5>
-                <p className="my-0.5 text-[11px] text-slate-700">
+                <p className="my-0.5 text-[12px] text-slate-700">
                   Severity: {finding.severity_status} &nbsp;&nbsp; Confidence: {finding.confidence || "TENTATIVE"} &nbsp;&nbsp; Target:{" "}
                   <span className="break-all">{finding.target}</span>
                 </p>
                 <p className="my-1 whitespace-pre-wrap">{finding.description}</p>
-                {ids.length > 0 && <p className="my-0.5 text-[11px] text-slate-700">References: {ids.join(", ")}</p>}
+                {ids.length > 0 && <p className="my-0.5 text-[12px] text-slate-700">References: {ids.join(", ")}</p>}
               </div>
             );
           })}
@@ -269,7 +269,7 @@ function DocxPreview({ doc }: { doc: ExportDocumentPreview }) {
       )}
 
       <h4 className="mt-4 mb-1 text-[14px] font-bold text-[#2f5496]">Tool runs</h4>
-      <table className="w-full border-collapse text-left text-[11px]">
+      <table className="w-full border-collapse text-left text-[12px]">
         <thead>
           <tr>
             <th className="border border-slate-400 px-2 py-1 font-semibold">Tool</th>
@@ -417,9 +417,9 @@ export function ReportExportDialog({
                     <Icon className="size-3.5 text-primary" aria-hidden />
                     {info.label}
                   </span>
-                  <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">.{formatFromSpec(fmt)}</span>
+                  <span className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">.{formatFromSpec(fmt)}</span>
                 </span>
-                <span className="text-[11px] leading-snug text-muted-foreground">{info.title}</span>
+                <span className="text-[12px] leading-snug text-muted-foreground">{info.title}</span>
               </button>
             );
           })}
@@ -427,9 +427,9 @@ export function ReportExportDialog({
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">Preview · {spec.title}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Preview · {spec.title}</span>
             {loadingDoc && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground">
                 <Loader className="size-3 animate-spin" aria-hidden /> Loading report…
               </span>
             )}
@@ -445,7 +445,7 @@ export function ReportExportDialog({
             {selected === "PDF" && <PdfPreview doc={activeDoc} />}
             {selected === "DOCX" && <DocxPreview doc={activeDoc} />}
             {selected === "JSON" && (
-              <pre className="whitespace-pre-wrap break-words font-mono text-[11.5px] leading-relaxed text-foreground">{jsonContent}</pre>
+              <pre className="whitespace-pre-wrap break-words font-mono text-[12.5px] leading-relaxed text-foreground">{jsonContent}</pre>
             )}
           </ScrollArea>
         </div>

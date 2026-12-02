@@ -7,7 +7,7 @@ import { ServerOff } from "lucide-react";
 import type { Problem } from "@/lib/data/store";
 import { DOCS } from "@/lib/docs-nav";
 
-const CODE = "rounded bg-muted px-1.5 py-0.5 font-mono text-[12px] text-foreground";
+const CODE = "rounded bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground";
 
 export function CoreEmptyView({ error, problems, compact = false }: { error: string | null; problems: Problem[]; compact?: boolean }) {
   const title = error ? "The Core API can't be read" : "No assessments yet";
@@ -40,7 +40,7 @@ export function CoreEmptyView({ error, problems, compact = false }: { error: str
         {problems.length > 0 && (
           <div>
             <p className="mb-1 text-sm text-foreground">Assessments the Core API could not give in full</p>
-            <ul className="space-y-1 font-mono text-[11px] text-muted-foreground">
+            <ul className="space-y-1 font-mono text-[12px] text-muted-foreground">
               {problems.map((p) => (
                 <li key={p.file}>
                   {p.file} · {p.reason}

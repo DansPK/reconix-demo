@@ -115,7 +115,7 @@
 @media (min-width: 1024px) { .dash-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dash-stat { display: flex; flex-direction: column; gap: 5px; padding: 11px 14px; min-height: 100px; }
 .dash-stat-value { font-size: 28px; line-height: 1; color: var(--foreground); white-space: nowrap; }
-.dash-stat-note { font-size: 11px; line-height: 1.35; color: var(--muted-foreground); }
+.dash-stat-note { font-size: 12px; line-height: 1.35; color: var(--muted-foreground); }
 @media (max-width: 479.98px) {
   .dash-stat { padding: 10px 12px; }
   .dash-stat-value { font-size: 24px; }
@@ -133,7 +133,7 @@
 .dash-chart-scroll-viewport { overscroll-behavior-x: contain; }
 .dash-chart-scroll-viewport > .ui-scroll-content { display: flex; flex-direction: column; }
 
-.dash-axis { position: relative; height: 15px; font-family: var(--font-mono); font-size: 10px; color: var(--muted-foreground); }
+.dash-axis { position: relative; height: 15px; font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); }
 .dash-axis > span { position: absolute; top: 1px; white-space: nowrap; transform: translateX(-50%); }
 .dash-axis > span[data-edge="start"] { transform: none; }
 .dash-axis > span[data-edge="end"] { transform: translateX(-100%); }
@@ -171,7 +171,7 @@
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, var(--border));
   background: var(--card);
   box-shadow: 0 14px 34px -14px color-mix(in oklab, var(--background) 90%, transparent);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 8px));
@@ -209,7 +209,7 @@
   column-gap: 8px;
 }
 .dash-lane { display: contents; }
-.dash-lane-label { display: flex; min-width: 0; align-items: center; gap: 5px; font-size: 11px; color: var(--foreground); }
+.dash-lane-label { display: flex; min-width: 0; align-items: center; gap: 5px; font-size: 12px; color: var(--foreground); }
 .dash-lane-label > svg { color: var(--c); }
 .dash-lane-track {
   position: relative;
@@ -254,7 +254,7 @@
   grid-template-rows: minmax(110px, 1fr) auto;
   column-gap: 8px;
 }
-.dash-yaxis { position: relative; margin-top: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--muted-foreground); }
+.dash-yaxis { position: relative; margin-top: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); }
 .dash-yaxis > span { position: absolute; right: 0; transform: translateY(50%); }
 .dash-days-plot { position: relative; margin-top: 8px; border-bottom: 1px solid var(--border); }
 .dash-gridline { position: absolute; left: 0; right: 0; height: 1px; background: color-mix(in oklab, var(--foreground) 6%, transparent); }
@@ -284,7 +284,7 @@
   column-gap: 10px;
   row-gap: 4px;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dash-phase { display: contents; }
 .dash-track { min-width: 280px; display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 24px auto; column-gap: 8px; }
@@ -301,7 +301,7 @@
   background: color-mix(in oklab, var(--primary) 78%, var(--card));
   box-shadow: inset -1px 0 0 var(--card);
   color: var(--primary-foreground);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   cursor: default;
 }
@@ -367,6 +367,9 @@
 .dash-sev-row:hover,
 .dash-top-finding:hover { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
 .dash-top-findings { display: flex; flex-direction: column; gap: 1px; }
+/* the id · run · time line under each title: sans (narrower than mono, so it can be larger
+   before it truncates), tabular figures, and brighter than the usual muted grey */
+.dash-top-finding-meta { margin-top: 1px; font-size: 12.5px; line-height: 1.35; font-variant-numeric: tabular-nums; color: color-mix(in oklab, var(--foreground) 72%, var(--muted-foreground)); }
 /* As many top findings as the column has room for: 3 in a short fixed frame, up to 8 in a tall
    one (every finding is in the Findings view). Without the fixed frame the column is not
    height-bound: 5. */
@@ -503,7 +506,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted-foreground);
 }
 
@@ -519,7 +522,7 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 7px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -528,10 +531,10 @@
 /* Tables in a panel (findings, runs): they scroll sideways inside the card when narrow. */
 .dash-table-scroll { min-width: 0; } /* a ScrollArea's box (axis x) */
 .dash-table-scroll-viewport { overscroll-behavior-x: contain; }
-.dash-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+.dash-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
 .dash-table thead th {
   padding: 0 14px 7px 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -601,12 +604,12 @@
 }
 @keyframes dash-think-spin { to { transform: rotate(360deg); } }
 .dash-think-latest {
-  padding-left: 22px; color: var(--muted-foreground); font-size: 12px;
+  padding-left: 22px; color: var(--muted-foreground); font-size: 13px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dash-think-steps {
   display: flex; flex-direction: column; gap: 2px; margin: 4px 0 4px 6px; padding-left: 14px;
-  border-left: 1px solid var(--border); font-size: 12px;
+  border-left: 1px solid var(--border); font-size: 13px;
 }
 .dash-think-step { display: grid; grid-template-columns: auto 6ch minmax(0, 1fr); gap: 12px; color: var(--foreground); }
 .dash-think-who { color: var(--primary); font-weight: 600; }

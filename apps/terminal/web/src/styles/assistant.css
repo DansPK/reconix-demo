@@ -225,6 +225,36 @@
 @keyframes ai-shimmer { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
 @keyframes ai-bar-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* ---- card arrival (findings-card.tsx, card-shell.tsx) ----------------------------------------
+   Cards arrive with motion while their text holds still (e2e/motion.spec.ts "text never
+   moves"): only pseudo-elements, which hold no text, animate. A scan line sweeps the card once,
+   and each `.ai-reveal` piece is uncovered by a veil wiping off left to right, one after another
+   (`--d` the group's start, `--i` the piece's place in it). */
+@keyframes ai-scan { from { transform: translateX(-100%); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+@keyframes ai-veil { 0% { clip-path: inset(0 0 0 0); opacity: 1; } 70% { opacity: 1; } 100% { clip-path: inset(0 0 0 100%); opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ai-card-arrive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--primary) 14%, transparent) 50%, transparent 70%);
+    animation: ai-scan 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.1s both;
+  }
+  .ai-reveal { position: relative; }
+  .ai-reveal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 6px;
+    background: var(--card-2);
+    animation: ai-veil 0.75s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--d, 0s) + var(--i, 0) * 140ms) both;
+  }
+}
+
 /* ---- Markdown (message-text.tsx) ------------------------------------------------------------ */
 .ai-prose { font-size: 14.5px; line-height: 1.72; color: color-mix(in oklab, var(--foreground) 88%, var(--muted-foreground)); overflow-wrap: anywhere; }
 .ai-prose > * + * { margin-top: 0.8em; }

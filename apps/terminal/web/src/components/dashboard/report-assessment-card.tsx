@@ -12,7 +12,7 @@ import { RUN_STATUS, scopeMeaning, STEP_STATUS, toneColor } from "@/lib/status";
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground">{label}</dt>
+      <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">{label}</dt>
       <dd className="min-w-0 text-xs text-foreground [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
@@ -59,7 +59,7 @@ export function ReportAssessmentCard({ overview, view }: { overview: ApiOverview
           <div className="flex flex-col items-start gap-1">
             <StatusBadge meaning={scopeMeaning(scope?.status ?? null)} />
             {scope && (
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-[12px] text-muted-foreground">
                 {plural(scope.include.length, "in scope", "in scope")} · {scope.exclude.length} excluded
               </span>
             )}
@@ -82,7 +82,7 @@ export function ReportAssessmentCard({ overview, view }: { overview: ApiOverview
                   <span className="dash-meter" role="meter" aria-label={`${p.label} progress`} aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100}>
                     <span data-bar-x style={{ width: `${p.pct}%`, background: toneColor(meaning.tone) }} />
                   </span>
-                  <span className="text-right font-mono text-[11px] tabnums text-muted-foreground">{p.pct}%</span>
+                  <span className="text-right font-mono text-[12px] tabnums text-muted-foreground">{p.pct}%</span>
                 </li>
               );
             })}

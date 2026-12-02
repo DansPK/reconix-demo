@@ -43,7 +43,7 @@ function CountsChip({
               {statuses && r.name in RUN_STATUS ? (
                 <StatusBadge meaning={RUN_STATUS[r.name as Status]} />
               ) : (
-                <span className={r.count ? "truncate font-mono text-[11px] text-foreground" : "truncate font-mono text-[11px] text-muted-foreground"}>{r.name}</span>
+                <span className={r.count ? "truncate font-mono text-[12px] text-foreground" : "truncate font-mono text-[12px] text-muted-foreground"}>{r.name}</span>
               )}
               <span className="tabnums shrink-0 text-muted-foreground">{r.count}</span>
             </li>
