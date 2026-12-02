@@ -8,10 +8,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ReconixLogo } from "@/components/ui/reconix-logo";
 
-const HOLD_MS = 1250;
-const MAX_WAIT_MS = 4000;
-const LAND_MS = 460;
-const EXIT_MS = 580;
+// Paced for an audience: the logo builds row by row, holds long enough to read the tagline,
+// then glides into the header (keep LAND_MS/EXIT_MS in step with the CSS exit animation).
+const HOLD_MS = 2500;
+const MAX_WAIT_MS = 5500;
+const LAND_MS = 840;
+const EXIT_MS = 1050;
 const SPLASH_KEY = "reconix.splash.pending";
 export const SPLASH_EXIT_EVENT = "reconix-splash-exit";
 
@@ -149,7 +151,7 @@ export function ReconixSplash() {
         />
         <div className="ac-splash-tag flex flex-col items-center gap-1">
           <p className="text-[14px] font-medium text-foreground">AI-planned security assessments inside an approved scope.</p>
-          <p className="text-[12.5px] text-muted-foreground">From scope manifest to report, every step approved by you.</p>
+          <p className="text-[13.5px] text-muted-foreground">From scope manifest to report, every step approved by you.</p>
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ export function CardShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="ai-card" data-tone={tone} aria-label={title}>
+    <section className="ai-card ai-card-arrive" data-tone={tone} aria-label={title}>
       <header className="ai-card-head">
         <Icon className="ai-card-icon" aria-hidden />
         <h3 className="ai-card-title">{title}</h3>

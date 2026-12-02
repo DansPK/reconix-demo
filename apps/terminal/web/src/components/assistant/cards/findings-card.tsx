@@ -29,8 +29,8 @@ export function FindingsCard({ card }: { card: CardOf<"findings"> }) {
               ))}
             </div>
             <div className="ai-sev-legend">
-              {present.map((s) => (
-                <span key={s}>
+              {present.map((s, i) => (
+                <span key={s} className="ai-reveal" style={{ "--i": i, "--d": "0.3s" } as React.CSSProperties}>
                   <SeverityBadge level={s} />
                   <span className="ai-num text-foreground">{card.counts[s]}</span>
                 </span>
@@ -38,8 +38,8 @@ export function FindingsCard({ card }: { card: CardOf<"findings"> }) {
             </div>
           </div>
           <ul aria-label="Worst findings">
-            {card.items.map((f) => (
-              <li key={`${f.run.uid}~${f.id}`} className="ai-card-row">
+            {card.items.map((f, i) => (
+              <li key={`${f.run.uid}~${f.id}`} className="ai-card-row ai-reveal" style={{ "--i": i, "--d": "0.55s" } as React.CSSProperties}>
                 <span className="ai-sev-col">
                   <SeverityBadge level={f.severity} />
                   <span className="ai-cvss" title="CVSS base score">

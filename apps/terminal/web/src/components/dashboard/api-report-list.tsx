@@ -32,7 +32,7 @@ export function ApiReportList({ reports }: { reports: ReportRow[] }) {
                 <StatusBadge meaning={r.status} />
                 <StatusBadge meaning={r.review} />
                 {r.covers > 1 && <span className="text-xs text-muted-foreground">Combined · {r.covers} assessments</span>}
-                <span className="ml-auto font-mono text-[11px] text-muted-foreground">{r.made}</span>
+                <span className="ml-auto font-mono text-[12px] text-muted-foreground">{r.made}</span>
               </div>
               {r.summary && <p className="line-clamp-3 text-xs text-muted-foreground">{r.summary}</p>}
               {r.locked ? (

@@ -27,7 +27,7 @@ export function PhaseRows({ data }: { data: Phases }) {
                 <span className="dash-meter" role="meter" aria-label={`${p.label} progress`} aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100}>
                   <span data-bar-x style={{ width: `${p.pct}%`, background: toneColor(meaning.tone) }} />
                 </span>
-                <span className="text-right font-mono text-[11px] tabnums text-muted-foreground">{p.pct}%</span>
+                <span className="text-right font-mono text-[12px] tabnums text-muted-foreground">{p.pct}%</span>
               </li>
             );
           })}
@@ -45,7 +45,7 @@ export function PhaseRows({ data }: { data: Phases }) {
         <div className="grid gap-1 text-xs">
           <p className="flex items-center gap-2">
             <StatusBadge meaning={gate.meaning} />
-            <span className="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">{gate.time}</span>
+            <span className="ml-auto shrink-0 font-mono text-[12px] text-muted-foreground">{gate.time}</span>
           </p>
           <p className="min-w-0 truncate text-foreground" title={gate.text}>
             {gate.text}

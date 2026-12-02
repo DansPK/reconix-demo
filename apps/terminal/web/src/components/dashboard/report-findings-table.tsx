@@ -48,7 +48,7 @@ export function ReportFindingsTable({ findings }: { findings: ListedFinding[] })
                 </td>
                 <td className="text-foreground">
                   {f.title}
-                  <AiReview finding={f} className="block text-[11px]" />
+                  <AiReview finding={f} className="block text-[12px]" />
                 </td>
                 <td className="whitespace-nowrap">
                   <StatusBadge meaning={reviewMeaning(f)} />

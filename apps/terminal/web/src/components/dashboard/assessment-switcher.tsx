@@ -65,7 +65,7 @@ export function AssessmentSwitcher({
                     <Layers className="size-3.5 shrink-0 text-primary" aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-foreground">All assessments</span>
-                      <span className="block truncate font-mono text-[10px] text-muted-foreground">The Overview totals every saved run</span>
+                      <span className="block truncate font-mono text-[11px] text-muted-foreground">The Overview totals every saved run</span>
                     </span>
                     {!current && <Check className="size-3.5 shrink-0 text-primary" aria-hidden />}
                   </Link>
@@ -90,7 +90,7 @@ export function AssessmentSwitcher({
                 <TriangleAlert className="size-3.5" aria-hidden />
                 {skipped.length} {skipped.length === 1 ? "file was" : "files were"} skipped
               </summary>
-              <ul className="mt-1.5 space-y-1 font-mono text-[10px] text-muted-foreground">
+              <ul className="mt-1.5 space-y-1 font-mono text-[11px] text-muted-foreground">
                 {skipped.map((s) => (
                   <li key={s.file} className="[overflow-wrap:anywhere]">
                     {s.file} · {s.reason}

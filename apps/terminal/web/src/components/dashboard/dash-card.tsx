@@ -37,7 +37,7 @@ export function DashCard({
         <h2 id={id} className="shrink-0 text-[13px] font-medium text-foreground">
           {title}
         </h2>
-        {meta && <span className="ml-auto min-w-0 truncate font-mono text-[11px] text-muted-foreground">{meta}</span>}
+        {meta && <span className="ml-auto min-w-0 truncate font-mono text-[12px] text-muted-foreground">{meta}</span>}
         <DashCardHelp title={title} docsHref={docsHref} className={!meta ? "ml-auto" : undefined} />
       </header>
       <div className={cn("min-h-0 flex-1", bodyClassName)}>{children}</div>

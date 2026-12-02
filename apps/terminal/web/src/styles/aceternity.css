@@ -343,29 +343,45 @@
 }
 
 /* ---- Full Reconix Logo Splash --------------------------------------------------------------- */
+/* Smooth on any GPU: only opacity and transform animate (an animated blur or drop-shadow on the
+   big SVG repaints every frame and stutters). The glow is a static filter on the logo, and the
+   exit uses an in-out curve so the logo glides into the header instead of snapping.
+   Timings pair with HOLD_MS / LAND_MS / EXIT_MS in components/ui/reconix-splash.tsx. */
+:root {
+  --ac-splash-ease: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quint: long, soft settle */
+  --ac-splash-glide: cubic-bezier(0.65, 0, 0.35, 1); /* ease-in-out for the hand-off */
+}
+
 @keyframes ac-splash-logo-in {
   0% {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
-    filter: blur(8px) drop-shadow(0 0 0 transparent);
+    transform: translate3d(0, 18px, 0) scale(0.94);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0) drop-shadow(0 0 26px color-mix(in oklab, var(--globe-glow) 55%, transparent));
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes ac-splash-line-in {
   0% {
     opacity: 0;
-    transform: translateY(8px);
-    filter: blur(4px);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ac-splash-glow-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -381,11 +397,11 @@
 @keyframes ac-splash-tag-in {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 10px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -394,7 +410,7 @@
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
-  84% {
+  88% {
     opacity: 1;
     transform: translate3d(var(--ac-dx, -40vw), var(--ac-dy, -44vh), 0) scale(var(--ac-scale, 0.24));
   }
@@ -405,7 +421,7 @@
 }
 
 .ac-splash {
-  transition: background-color 0.45s var(--ease-out-expo);
+  transition: background-color 0.8s var(--ac-splash-glide);
 }
 
 .ac-splash[data-phase="exit"] {
@@ -421,7 +437,9 @@
     transparent 72%
   );
   filter: blur(36px);
-  transition: opacity 0.38s var(--ease-out-expo);
+  animation: ac-splash-glow-in 1.4s var(--ac-splash-ease) backwards; /* not forwards: the exit fades its opacity */
+  transition: opacity 0.7s var(--ac-splash-glide);
+  will-change: transform, opacity;
 }
 
 .ac-splash[data-phase="exit"] .ac-splash-glow {
@@ -429,20 +447,23 @@
 }
 
 .ac-splash-logo {
-  animation: ac-splash-logo-in 0.65s var(--ease-out-expo) both;
+  filter: drop-shadow(0 0 26px color-mix(in oklab, var(--globe-glow) 55%, transparent));
+  animation: ac-splash-logo-in 1.25s var(--ac-splash-ease) both;
+  transform-origin: center;
+  backface-visibility: hidden;
   will-change: transform, opacity;
 }
 
 .ac-splash-line {
-  animation: ac-splash-line-in 0.42s var(--ease-out-expo) calc(var(--i, 0) * 45ms) both;
+  animation: ac-splash-line-in 0.75s var(--ac-splash-ease) calc(0.1s + var(--i, 0) * 95ms) both;
 }
 
 .ac-splash[data-phase="exit"] .ac-splash-logo {
-  animation: ac-splash-logo-exit 0.56s var(--ease-out-expo) forwards;
+  animation: ac-splash-logo-exit 0.95s var(--ac-splash-glide) forwards;
 }
 
 [data-reconix-header-logo] {
-  transition: opacity 0.12s ease;
+  transition: opacity 0.3s ease;
 }
 
 html[data-reconix-splash="active"] [data-reconix-header-logo] {
@@ -450,14 +471,14 @@ html[data-reconix-splash="active"] [data-reconix-header-logo] {
 }
 
 .ac-splash-tag {
-  animation: ac-splash-tag-in 0.55s var(--ease-out-expo) 0.14s both;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  animation: ac-splash-tag-in 0.7s var(--ac-splash-ease) 0.85s both;
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 .ac-splash[data-phase="exit"] .ac-splash-tag {
   animation: none;
   opacity: 0;
-  transform: translateY(6px);
+  transform: translate3d(0, 8px, 0);
 }
 
 /* ---- Reduced motion ------------------------------------------------------------------------- */
